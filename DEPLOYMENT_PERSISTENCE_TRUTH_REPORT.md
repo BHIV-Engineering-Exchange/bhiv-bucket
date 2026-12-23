@@ -9,7 +9,7 @@ Prepared by: Integration Sprint — Phase 4 Convergence
 
 ## 1. PURPOSE
 
-Close the operational ambiguity between local, staging, and deployed persistence states.
+Close the operational ambiguity between local, staging, and deployed persistence states
 Answer exactly: Where is canonical truth? What survives? What restores first?
 
 ---
