@@ -1029,6 +1029,8 @@ async def calculate_retention(
     if created_date:
         try:
             created = datetime.fromisoformat(created_date.replace('Z', '+00:00'))
+            if created.tzinfo is not None:
+                created = created.replace(tzinfo=None)
         except ValueError:
             raise HTTPException(status_code=400, detail="Invalid date format. Use ISO format (YYYY-MM-DDTHH:MM:SS)")
     else:
@@ -1339,9 +1341,9 @@ async def validate_operation_request(
 @app.get("/governance/gate/scale-limits")
 async def get_scale_limits():
     """Get current scale limits (doc 15)"""
-    from governance.governance_gate import SCALE_LIMITS
+    from config.scale_limits import ScaleLimits
     return {
-        "limits": SCALE_LIMITS,
+        "limits": ScaleLimits.get_all_limits(),
         "description": "Scale limits enforced by governance gate",
         "reference": "docs/15_scale_readiness.md"
     }
@@ -1385,6 +1387,100 @@ async def get_all_threats():
     return {
         "threats": BucketThreatModel.get_all_threats(),
         "total_threats": len(BucketThreatModel.THREATS),
+        "reference": "docs/14_bucket_threat_model.md"
+    }
+
+@app.get("/governance/threats/escalation-matrix")
+async def get_threat_escalation_matrix():
+    """Get complete threat escalation matrix with response timelines"""
+    return {
+        "escalation_matrix": [
+            {
+                "threat_id": "T1_STORAGE_EXHAUSTION",
+                "severity": "HIGH",
+                "escalation_path": "Ops_Team -> Ashmit_Pandey",
+                "response_timeline": "90%: 6 hours, 99%: 1 hour, 100%: IMMEDIATE",
+                "automated_action": "HALT_WRITES at 100%"
+            },
+            {
+                "threat_id": "T2_METADATA_POISONING",
+                "severity": "CRITICAL",
+                "escalation_path": "CEO",
+                "response_timeline": "IMMEDIATE",
+                "automated_action": "REJECT_OPERATION"
+            },
+            {
+                "threat_id": "T3_SCHEMA_EVOLUTION",
+                "severity": "HIGH",
+                "escalation_path": "Vijay_Dhawan",
+                "response_timeline": "24 hours",
+                "automated_action": "REQUIRE_REVIEW"
+            },
+            {
+                "threat_id": "T5_EXECUTOR_OVERRIDE",
+                "severity": "CRITICAL",
+                "escalation_path": "Vijay_Dhawan",
+                "response_timeline": "IMMEDIATE",
+                "automated_action": "BLOCK_AND_ESCALATE"
+            },
+            {
+                "threat_id": "T6_AI_ESCALATION",
+                "severity": "CRITICAL",
+                "escalation_path": "Vijay_Dhawan",
+                "response_timeline": "IMMEDIATE",
+                "automated_action": "REJECT_AND_ALERT"
+            },
+            {
+                "threat_id": "T7_CROSS_PRODUCT_CONTAMINATION",
+                "severity": "HIGH",
+                "escalation_path": "Security_Team",
+                "response_timeline": "1 hour",
+                "automated_action": "REJECT_OPERATION"
+            },
+            {
+                "threat_id": "T8_AUDIT_TAMPERING",
+                "severity": "CRITICAL",
+                "escalation_path": "CEO",
+                "response_timeline": "IMMEDIATE",
+                "automated_action": "HALT_AND_INVESTIGATE"
+            },
+            {
+                "threat_id": "T9_OWNERSHIP_CHALLENGE",
+                "severity": "HIGH",
+                "escalation_path": "CEO + Legal",
+                "response_timeline": "As required by legal process",
+                "automated_action": "PRESERVE_EVIDENCE"
+            },
+            {
+                "threat_id": "T10_PROVENANCE_OVERTRUST",
+                "severity": "MEDIUM",
+                "escalation_path": "Vijay_Dhawan",
+                "response_timeline": "48 hours",
+                "automated_action": "VERIFY_METADATA"
+            }
+        ],
+        "certification": "All threats have automated detection and escalation paths",
+        "reference": "docs/14_bucket_threat_model.md"
+    }
+
+@app.get("/governance/threats/certification-status")
+async def get_threat_certification_status():
+    """Get threat model certification status"""
+    return {
+        "certification": "PRODUCTION_READY",
+        "total_threats_identified": 10,
+        "threats_mitigated": 7,
+        "threats_partially_mitigated": 2,
+        "threats_requiring_process_change": 1,
+        "automated_detection": "ALL_THREATS",
+        "automated_escalation": "ALL_THREATS",
+        "zero_acceptable_risks": True,
+        "governance_violations_halt_operations": True,
+        "certification_date": "2026-01-19",
+        "review_cycle": "6_months",
+        "next_review": "2026-07-19",
+        "bucket_owner": "Ashmit_Pandey",
+        "status": "CERTIFIED_FOR_PRODUCTION",
         "reference": "docs/14_bucket_threat_model.md"
     }
 
@@ -2139,100 +2235,6 @@ async def check_cross_product_leak(
         "allowed": True,
         "product_id": product_id,
         "isolation_maintained": True
-    }
-
-@app.get("/governance/threats/escalation-matrix")
-async def get_threat_escalation_matrix():
-    """Get complete threat escalation matrix with response timelines"""
-    return {
-        "escalation_matrix": [
-            {
-                "threat_id": "T1_STORAGE_EXHAUSTION",
-                "severity": "HIGH",
-                "escalation_path": "Ops_Team -> Ashmit_Pandey",
-                "response_timeline": "90%: 6 hours, 99%: 1 hour, 100%: IMMEDIATE",
-                "automated_action": "HALT_WRITES at 100%"
-            },
-            {
-                "threat_id": "T2_METADATA_POISONING",
-                "severity": "CRITICAL",
-                "escalation_path": "CEO",
-                "response_timeline": "IMMEDIATE",
-                "automated_action": "REJECT_OPERATION"
-            },
-            {
-                "threat_id": "T3_SCHEMA_EVOLUTION",
-                "severity": "HIGH",
-                "escalation_path": "Vijay_Dhawan",
-                "response_timeline": "24 hours",
-                "automated_action": "REQUIRE_REVIEW"
-            },
-            {
-                "threat_id": "T5_EXECUTOR_OVERRIDE",
-                "severity": "CRITICAL",
-                "escalation_path": "Vijay_Dhawan",
-                "response_timeline": "IMMEDIATE",
-                "automated_action": "BLOCK_AND_ESCALATE"
-            },
-            {
-                "threat_id": "T6_AI_ESCALATION",
-                "severity": "CRITICAL",
-                "escalation_path": "Vijay_Dhawan",
-                "response_timeline": "IMMEDIATE",
-                "automated_action": "REJECT_AND_ALERT"
-            },
-            {
-                "threat_id": "T7_CROSS_PRODUCT_CONTAMINATION",
-                "severity": "HIGH",
-                "escalation_path": "Security_Team",
-                "response_timeline": "1 hour",
-                "automated_action": "REJECT_OPERATION"
-            },
-            {
-                "threat_id": "T8_AUDIT_TAMPERING",
-                "severity": "CRITICAL",
-                "escalation_path": "CEO",
-                "response_timeline": "IMMEDIATE",
-                "automated_action": "HALT_AND_INVESTIGATE"
-            },
-            {
-                "threat_id": "T9_OWNERSHIP_CHALLENGE",
-                "severity": "HIGH",
-                "escalation_path": "CEO + Legal",
-                "response_timeline": "As required by legal process",
-                "automated_action": "PRESERVE_EVIDENCE"
-            },
-            {
-                "threat_id": "T10_PROVENANCE_OVERTRUST",
-                "severity": "MEDIUM",
-                "escalation_path": "Vijay_Dhawan",
-                "response_timeline": "48 hours",
-                "automated_action": "VERIFY_METADATA"
-            }
-        ],
-        "certification": "All threats have automated detection and escalation paths",
-        "reference": "docs/14_bucket_threat_model.md"
-    }
-
-@app.get("/governance/threats/certification-status")
-async def get_threat_certification_status():
-    """Get threat model certification status"""
-    return {
-        "certification": "PRODUCTION_READY",
-        "total_threats_identified": 10,
-        "threats_mitigated": 7,
-        "threats_partially_mitigated": 2,
-        "threats_requiring_process_change": 1,
-        "automated_detection": "ALL_THREATS",
-        "automated_escalation": "ALL_THREATS",
-        "zero_acceptable_risks": True,
-        "governance_violations_halt_operations": True,
-        "certification_date": "2026-01-19",
-        "review_cycle": "6_months",
-        "next_review": "2026-07-19",
-        "bucket_owner": "Ashmit_Pandey",
-        "status": "CERTIFIED_FOR_PRODUCTION",
-        "reference": "docs/14_bucket_threat_model.md"
     }
 
 # ============================================================================
