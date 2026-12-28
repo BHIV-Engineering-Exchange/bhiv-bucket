@@ -79,4 +79,3 @@ connectMongo().then(() => {
     server.listen(PORT, () => {
         console.log(`Socket.IO server running on port ${PORT}`);
     });
-});

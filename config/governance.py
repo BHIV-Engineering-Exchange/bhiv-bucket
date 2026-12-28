@@ -310,3 +310,4 @@ def log_governance_violation(violation: Dict[str, Any], context: Dict[str, Any])
     if rule_violated:
         escalation = GovernanceEngine.check_escalation_needed(rule_violated)
         logger.critical(f"Escalation: {escalation}")
+   

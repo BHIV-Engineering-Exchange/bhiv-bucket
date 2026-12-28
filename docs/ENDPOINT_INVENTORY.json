@@ -1,0 +1,3355 @@
+{
+  "file": "main.py",
+  "total_routes": 153,
+  "methods": {
+    "GET": 99,
+    "POST": 53,
+    "PUT": 0,
+    "DELETE": 1,
+    "PATCH": 0
+  },
+  "prefixes": {
+    "governance": 99,
+    "bucket": 16,
+    "constitutional": 9,
+    "metrics": 8,
+    "audit": 6,
+    "baskets": 2,
+    "redis": 2,
+    "health": 1,
+    "agents": 1,
+    "run-agent": 1,
+    "run-basket": 1,
+    "create-basket": 1,
+    "logs": 1,
+    "execution-logs": 1,
+    "agent-logs": 1,
+    "basic-query": 1,
+    "adaptive-query": 1,
+    "enhanced-query": 1
+  },
+  "duplicates": {},
+  "routes": [
+    {
+      "line": 363,
+      "end_line": 427,
+      "method": "GET",
+      "path": "/health",
+      "handler": "health_check",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "append_only_storage.get_chain_state",
+        "append_only_storage.get_storage_stats",
+        "chain_state.get",
+        "len",
+        "logger.warning",
+        "redis_client.ping",
+        "redis_service.is_connected",
+        "storage_stats.get",
+        "values"
+      ],
+      "uses": {
+        "append_only_storage": true,
+        "mongo": true,
+        "redis": true
+      },
+      "risk": [],
+      "lines": 65,
+      "source": "main.py"
+    },
+    {
+      "line": 430,
+      "end_line": 438,
+      "method": "GET",
+      "path": "/agents",
+      "handler": "get_agents",
+      "async": true,
+      "params": [
+        "domain"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.get",
+        "list",
+        "logger.debug",
+        "logger.error",
+        "registry.agents.values",
+        "registry.get_agents_by_domain",
+        "str"
+      ],
+      "uses": {
+        "registry": true
+      },
+      "risk": [],
+      "lines": 9,
+      "source": "main.py"
+    },
+    {
+      "line": 441,
+      "end_line": 471,
+      "method": "GET",
+      "path": "/baskets",
+      "handler": "get_baskets",
+      "async": true,
+      "params": [],
+      "calls": [
+        "HTTPException",
+        "Path",
+        "app.get",
+        "basket_file.open",
+        "baskets_dir.exists",
+        "baskets_dir.glob",
+        "file_baskets.append",
+        "json.load",
+        "len",
+        "logger.debug",
+        "logger.error",
+        "logger.warning",
+        "str"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 31,
+      "source": "main.py"
+    },
+    {
+      "line": 474,
+      "end_line": 507,
+      "method": "POST",
+      "path": "/run-agent",
+      "handler": "run_agent",
+      "async": true,
+      "params": [
+        "agent_input"
+      ],
+      "calls": [
+        "AgentRunner",
+        "HTTPException",
+        "agent_spec.get",
+        "app.post",
+        "importlib.import_module",
+        "importlib.reload",
+        "logger.debug",
+        "logger.error",
+        "mongo_client.store_log",
+        "registry.get_agent",
+        "registry.validate_compatibility",
+        "runner.close",
+        "runner.run",
+        "str"
+      ],
+      "uses": {
+        "mongo": true,
+        "agent_runner": true,
+        "registry": true
+      },
+      "risk": [
+        "may change state"
+      ],
+      "lines": 34,
+      "source": "main.py"
+    },
+    {
+      "line": 510,
+      "end_line": 585,
+      "method": "POST",
+      "path": "/run-basket",
+      "handler": "execute_basket",
+      "async": true,
+      "params": [
+        "basket_input"
+      ],
+      "calls": [
+        "AgentBasket",
+        "HTTPException",
+        "Path",
+        "app.post",
+        "basket.execute",
+        "basket_input.model_dump",
+        "basket_path.exists",
+        "basket_path.open",
+        "basket_spec.get",
+        "json.load",
+        "logger.error",
+        "logger.info",
+        "logger.warning",
+        "redis_service.is_connected",
+        "redis_service.store_execution_log",
+        "registry.get_agent",
+        "str"
+      ],
+      "uses": {
+        "redis": true,
+        "registry": true
+      },
+      "risk": [
+        "may change state"
+      ],
+      "lines": 76,
+      "source": "main.py"
+    },
+    {
+      "line": 588,
+      "end_line": 618,
+      "method": "POST",
+      "path": "/create-basket",
+      "handler": "create_basket",
+      "async": true,
+      "params": [
+        "basket_data"
+      ],
+      "calls": [
+        "HTTPException",
+        "Path",
+        "app.post",
+        "basket_data.get",
+        "basket_path.open",
+        "json.dump",
+        "logger.debug",
+        "logger.error",
+        "logger.info",
+        "registry.get_agent",
+        "str"
+      ],
+      "uses": {
+        "registry": true
+      },
+      "risk": [
+        "may change state"
+      ],
+      "lines": 31,
+      "source": "main.py"
+    },
+    {
+      "line": 621,
+      "end_line": 627,
+      "method": "GET",
+      "path": "/logs",
+      "handler": "get_logs",
+      "async": true,
+      "params": [
+        "agent"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.get",
+        "logger.debug",
+        "logger.error",
+        "mongo_client.get_logs",
+        "str"
+      ],
+      "uses": {
+        "mongo": true
+      },
+      "risk": [],
+      "lines": 7,
+      "source": "main.py"
+    },
+    {
+      "line": 630,
+      "end_line": 644,
+      "method": "GET",
+      "path": "/redis/status",
+      "handler": "redis_status",
+      "async": true,
+      "params": [],
+      "calls": [
+        "HTTPException",
+        "app.get",
+        "logger.error",
+        "redis_service.get_stats",
+        "redis_service.is_connected",
+        "str"
+      ],
+      "uses": {
+        "redis": true
+      },
+      "risk": [],
+      "lines": 15,
+      "source": "main.py"
+    },
+    {
+      "line": 647,
+      "end_line": 658,
+      "method": "GET",
+      "path": "/execution-logs/{execution_id}",
+      "handler": "get_execution_logs",
+      "async": true,
+      "params": [
+        "execution_id",
+        "limit"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.get",
+        "len",
+        "logger.error",
+        "redis_service.get_execution_logs",
+        "str"
+      ],
+      "uses": {
+        "redis": true
+      },
+      "risk": [],
+      "lines": 12,
+      "source": "main.py"
+    },
+    {
+      "line": 661,
+      "end_line": 672,
+      "method": "GET",
+      "path": "/agent-logs/{agent_name}",
+      "handler": "get_agent_logs",
+      "async": true,
+      "params": [
+        "agent_name",
+        "limit"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.get",
+        "len",
+        "logger.error",
+        "redis_service.get_agent_logs",
+        "str"
+      ],
+      "uses": {
+        "redis": true
+      },
+      "risk": [],
+      "lines": 12,
+      "source": "main.py"
+    },
+    {
+      "line": 675,
+      "end_line": 685,
+      "method": "POST",
+      "path": "/redis/cleanup",
+      "handler": "cleanup_redis_data",
+      "async": true,
+      "params": [
+        "days"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "logger.error",
+        "redis_service.cleanup_old_data",
+        "str"
+      ],
+      "uses": {
+        "redis": true
+      },
+      "risk": [
+        "may change state"
+      ],
+      "lines": 11,
+      "source": "main.py"
+    },
+    {
+      "line": 688,
+      "end_line": 838,
+      "method": "DELETE",
+      "path": "/baskets/{basket_name}",
+      "handler": "delete_basket",
+      "async": true,
+      "params": [
+        "basket_name"
+      ],
+      "calls": [
+        "HTTPException",
+        "Path",
+        "app.delete",
+        "append",
+        "basket_config.get",
+        "basket_path.exists",
+        "basket_path.open",
+        "basket_path.unlink",
+        "config_file.exists",
+        "datetime.now",
+        "extend",
+        "isoformat",
+        "json.dumps",
+        "json.load",
+        "key.decode",
+        "len",
+        "list",
+        "log_file.unlink",
+        "logger.error",
+        "logger.info",
+        "logger.warning",
+        "logs_dir.exists",
+        "logs_dir.glob",
+        "mongo_client.db.baskets.delete_many",
+        "mongo_client.db.logs.delete_many",
+        "redis_service.client.delete",
+        "redis_service.client.expire",
+        "redis_service.client.keys",
+        "redis_service.client.lpush",
+        "redis_service.get_basket_executions",
+        "redis_service.is_connected",
+        "registry.load_baskets",
+        "str"
+      ],
+      "uses": {
+        "mongo": true,
+        "redis": true,
+        "registry": true
+      },
+      "risk": [
+        "may change state"
+      ],
+      "lines": 151,
+      "source": "main.py"
+    },
+    {
+      "line": 860,
+      "end_line": 862,
+      "method": "GET",
+      "path": "/governance/info",
+      "handler": "get_governance_info",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_bucket_info"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 865,
+      "end_line": 867,
+      "method": "GET",
+      "path": "/governance/snapshot",
+      "handler": "get_schema_snapshot",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_snapshot_info"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 870,
+      "end_line": 872,
+      "method": "GET",
+      "path": "/governance/integration-requirements",
+      "handler": "get_integration_reqs",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_integration_requirements"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 875,
+      "end_line": 877,
+      "method": "GET",
+      "path": "/governance/boundary",
+      "handler": "get_integration_boundary",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_boundary_definition"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 880,
+      "end_line": 882,
+      "method": "GET",
+      "path": "/governance/artifact-policy",
+      "handler": "get_artifact_policy",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_artifact_admission_policy"
+      ],
+      "uses": {
+        "get_artifact": true
+      },
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 885,
+      "end_line": 887,
+      "method": "GET",
+      "path": "/governance/artifact-details/{artifact_class}",
+      "handler": "get_artifact_info",
+      "async": true,
+      "params": [
+        "artifact_class"
+      ],
+      "calls": [
+        "app.get",
+        "get_artifact_details"
+      ],
+      "uses": {
+        "get_artifact": true
+      },
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 890,
+      "end_line": 892,
+      "method": "GET",
+      "path": "/governance/decision-criteria",
+      "handler": "get_criteria",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_decision_criteria"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 895,
+      "end_line": 897,
+      "method": "POST",
+      "path": "/governance/validate-artifact",
+      "handler": "validate_artifact",
+      "async": true,
+      "params": [
+        "artifact_class"
+      ],
+      "calls": [
+        "Query",
+        "app.post",
+        "validate_artifact_class"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 900,
+      "end_line": 902,
+      "method": "POST",
+      "path": "/governance/validate-artifact-admission",
+      "handler": "validate_admission",
+      "async": true,
+      "params": [
+        "artifact_class",
+        "data"
+      ],
+      "calls": [
+        "Query",
+        "app.post",
+        "validate_artifact_admission"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 905,
+      "end_line": 909,
+      "method": "POST",
+      "path": "/governance/validate-schema",
+      "handler": "validate_schema",
+      "async": true,
+      "params": [
+        "collection",
+        "document"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "validate_mongodb_schema"
+      ],
+      "uses": {
+        "mongo": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 5,
+      "source": "main.py"
+    },
+    {
+      "line": 912,
+      "end_line": 914,
+      "method": "POST",
+      "path": "/governance/validate-integration-pattern",
+      "handler": "validate_pattern",
+      "async": true,
+      "params": [
+        "pattern"
+      ],
+      "calls": [
+        "Query",
+        "app.post",
+        "validate_integration_pattern"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 917,
+      "end_line": 919,
+      "method": "POST",
+      "path": "/governance/validate-data-flow",
+      "handler": "validate_flow",
+      "async": true,
+      "params": [
+        "direction"
+      ],
+      "calls": [
+        "Query",
+        "app.post",
+        "validate_data_flow"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 922,
+      "end_line": 924,
+      "method": "POST",
+      "path": "/governance/validate-integration-checklist",
+      "handler": "validate_checklist",
+      "async": true,
+      "params": [
+        "checklist"
+      ],
+      "calls": [
+        "app.post",
+        "validate_integration_checklist"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 927,
+      "end_line": 929,
+      "method": "GET",
+      "path": "/governance/provenance/guarantees",
+      "handler": "get_guarantees",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_provenance_guarantees"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 932,
+      "end_line": 934,
+      "method": "GET",
+      "path": "/governance/provenance/gaps",
+      "handler": "get_gaps",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_provenance_gaps"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 937,
+      "end_line": 939,
+      "method": "GET",
+      "path": "/governance/provenance/details/{item_name}",
+      "handler": "get_provenance_detail",
+      "async": true,
+      "params": [
+        "item_name"
+      ],
+      "calls": [
+        "app.get",
+        "get_guarantee_details"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 942,
+      "end_line": 944,
+      "method": "GET",
+      "path": "/governance/provenance/risk-matrix",
+      "handler": "get_risks",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_risk_matrix"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 947,
+      "end_line": 949,
+      "method": "GET",
+      "path": "/governance/provenance/roadmap",
+      "handler": "get_roadmap",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_phase_2_roadmap"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 952,
+      "end_line": 954,
+      "method": "GET",
+      "path": "/governance/provenance/compliance",
+      "handler": "get_compliance",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_compliance_status"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 957,
+      "end_line": 959,
+      "method": "GET",
+      "path": "/governance/provenance/trust-recommendations",
+      "handler": "get_recommendations",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_trust_recommendations"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 963,
+      "end_line": 965,
+      "method": "GET",
+      "path": "/governance/retention/config",
+      "handler": "get_retention_configuration",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_retention_config"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 968,
+      "end_line": 970,
+      "method": "GET",
+      "path": "/governance/retention/rules",
+      "handler": "get_retention_rules",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_artifact_retention_rules"
+      ],
+      "uses": {
+        "get_artifact": true
+      },
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 973,
+      "end_line": 975,
+      "method": "GET",
+      "path": "/governance/retention/lifecycle",
+      "handler": "get_lifecycle",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_data_lifecycle"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 978,
+      "end_line": 980,
+      "method": "GET",
+      "path": "/governance/retention/deletion-strategy",
+      "handler": "get_deletion",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_deletion_strategy"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 983,
+      "end_line": 985,
+      "method": "GET",
+      "path": "/governance/retention/gdpr",
+      "handler": "get_gdpr",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_gdpr_process"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 988,
+      "end_line": 990,
+      "method": "GET",
+      "path": "/governance/retention/legal-hold",
+      "handler": "get_legal_hold",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_legal_hold_process"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 993,
+      "end_line": 995,
+      "method": "GET",
+      "path": "/governance/retention/storage-impact",
+      "handler": "get_storage",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_storage_impact"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 998,
+      "end_line": 1000,
+      "method": "GET",
+      "path": "/governance/retention/cleanup-procedures",
+      "handler": "get_cleanup",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_cleanup_procedures"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1003,
+      "end_line": 1005,
+      "method": "GET",
+      "path": "/governance/retention/compliance-checklist",
+      "handler": "get_retention_compliance",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_compliance_checklist"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1008,
+      "end_line": 1010,
+      "method": "GET",
+      "path": "/governance/retention/dsar",
+      "handler": "get_dsar",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_dsar_process"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1013,
+      "end_line": 1028,
+      "method": "POST",
+      "path": "/governance/retention/calculate",
+      "handler": "calculate_retention",
+      "async": true,
+      "params": [
+        "artifact_type",
+        "created_date"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "calculate_retention_date",
+        "created_date.replace",
+        "datetime.fromisoformat"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 16,
+      "source": "main.py"
+    },
+    {
+      "line": 1032,
+      "end_line": 1034,
+      "method": "GET",
+      "path": "/governance/integration-gate/requirements",
+      "handler": "get_integration_reqs",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_integration_requirements"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1037,
+      "end_line": 1039,
+      "method": "GET",
+      "path": "/governance/integration-gate/checklist",
+      "handler": "get_gate_checklist",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_approval_checklist"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1042,
+      "end_line": 1044,
+      "method": "GET",
+      "path": "/governance/integration-gate/blocking-criteria",
+      "handler": "get_blocking",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_blocking_criteria"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1047,
+      "end_line": 1049,
+      "method": "GET",
+      "path": "/governance/integration-gate/timeline",
+      "handler": "get_timeline",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_approval_timeline"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1052,
+      "end_line": 1054,
+      "method": "GET",
+      "path": "/governance/integration-gate/approval-likelihood",
+      "handler": "get_likelihood",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_approval_likelihood"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1057,
+      "end_line": 1059,
+      "method": "GET",
+      "path": "/governance/integration-gate/conditional-examples",
+      "handler": "get_conditional_examples",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_conditional_approval_examples"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1062,
+      "end_line": 1064,
+      "method": "POST",
+      "path": "/governance/integration-gate/validate-request",
+      "handler": "validate_request",
+      "async": true,
+      "params": [
+        "request_data"
+      ],
+      "calls": [
+        "app.post",
+        "validate_integration_request"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1067,
+      "end_line": 1074,
+      "method": "POST",
+      "path": "/governance/integration-gate/validate-section",
+      "handler": "validate_section",
+      "async": true,
+      "params": [
+        "section_name",
+        "checklist_data"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "validate_checklist_section"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 8,
+      "source": "main.py"
+    },
+    {
+      "line": 1077,
+      "end_line": 1079,
+      "method": "POST",
+      "path": "/governance/integration-gate/check-blocking",
+      "handler": "check_blocking",
+      "async": true,
+      "params": [
+        "integration_data"
+      ],
+      "calls": [
+        "app.post",
+        "check_blocking_criteria"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1082,
+      "end_line": 1090,
+      "method": "POST",
+      "path": "/governance/integration-gate/generate-approval",
+      "handler": "generate_approval",
+      "async": true,
+      "params": [
+        "system_name",
+        "status",
+        "rationale",
+        "conditions",
+        "owner_contact"
+      ],
+      "calls": [
+        "Query",
+        "app.post",
+        "generate_approval_decision"
+      ],
+      "uses": {},
+      "risk": [
+        "may change state"
+      ],
+      "lines": 9,
+      "source": "main.py"
+    },
+    {
+      "line": 1093,
+      "end_line": 1102,
+      "method": "POST",
+      "path": "/governance/integration-gate/generate-rejection",
+      "handler": "generate_rejection",
+      "async": true,
+      "params": [
+        "rejection_data"
+      ],
+      "calls": [
+        "HTTPException",
+        "app.post",
+        "generate_rejection_feedback",
+        "rejection_data.get"
+      ],
+      "uses": {},
+      "risk": [
+        "may change state"
+      ],
+      "lines": 10,
+      "source": "main.py"
+    },
+    {
+      "line": 1105,
+      "end_line": 1117,
+      "method": "POST",
+      "path": "/governance/integration-gate/calculate-deadline",
+      "handler": "calculate_deadline",
+      "async": true,
+      "params": [
+        "submission_date"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "calculate_approval_deadline",
+        "datetime.fromisoformat",
+        "submission_date.replace"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 13,
+      "source": "main.py"
+    },
+    {
+      "line": 1121,
+      "end_line": 1123,
+      "method": "GET",
+      "path": "/governance/executor/role",
+      "handler": "get_executor",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_executor_role"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1126,
+      "end_line": 1128,
+      "method": "GET",
+      "path": "/governance/executor/can-execute",
+      "handler": "get_can_execute",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_can_execute_changes"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1131,
+      "end_line": 1133,
+      "method": "GET",
+      "path": "/governance/executor/requires-approval",
+      "handler": "get_requires_approval",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_requires_approval_changes"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1136,
+      "end_line": 1138,
+      "method": "GET",
+      "path": "/governance/executor/forbidden",
+      "handler": "get_forbidden",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_forbidden_actions"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1141,
+      "end_line": 1143,
+      "method": "GET",
+      "path": "/governance/executor/checkpoints",
+      "handler": "get_checkpoints",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_code_review_checkpoints"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1146,
+      "end_line": 1148,
+      "method": "GET",
+      "path": "/governance/executor/success-metrics",
+      "handler": "get_metrics",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_success_metrics"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1151,
+      "end_line": 1153,
+      "method": "GET",
+      "path": "/governance/executor/escalation-path",
+      "handler": "get_escalation",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_escalation_path"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1156,
+      "end_line": 1158,
+      "method": "GET",
+      "path": "/governance/executor/default-rule",
+      "handler": "get_default",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_default_rule"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1161,
+      "end_line": 1163,
+      "method": "POST",
+      "path": "/governance/executor/categorize-change",
+      "handler": "categorize",
+      "async": true,
+      "params": [
+        "change_description"
+      ],
+      "calls": [
+        "Query",
+        "app.post",
+        "categorize_change"
+      ],
+      "uses": {},
+      "risk": [
+        "may change state"
+      ],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1166,
+      "end_line": 1168,
+      "method": "POST",
+      "path": "/governance/executor/validate-change",
+      "handler": "validate_change",
+      "async": true,
+      "params": [
+        "change_data"
+      ],
+      "calls": [
+        "app.post",
+        "validate_change_request"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1172,
+      "end_line": 1174,
+      "method": "GET",
+      "path": "/governance/escalation/advisor-role",
+      "handler": "get_advisor",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_advisor_role"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1177,
+      "end_line": 1179,
+      "method": "GET",
+      "path": "/governance/escalation/triggers",
+      "handler": "get_triggers",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_escalation_triggers"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1182,
+      "end_line": 1184,
+      "method": "GET",
+      "path": "/governance/escalation/response-timeline",
+      "handler": "get_timeline",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_response_timeline"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1187,
+      "end_line": 1189,
+      "method": "GET",
+      "path": "/governance/escalation/response-format",
+      "handler": "get_format",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_response_format"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1192,
+      "end_line": 1194,
+      "method": "GET",
+      "path": "/governance/escalation/decision-authority",
+      "handler": "get_authority",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_decision_authority"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1197,
+      "end_line": 1199,
+      "method": "GET",
+      "path": "/governance/escalation/disagreement-protocol",
+      "handler": "get_disagreement",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_disagreement_protocol"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1202,
+      "end_line": 1204,
+      "method": "GET",
+      "path": "/governance/escalation/advisor-success-metrics",
+      "handler": "get_advisor_metrics",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_advisor_success_metrics"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1207,
+      "end_line": 1209,
+      "method": "GET",
+      "path": "/governance/escalation/process",
+      "handler": "get_process",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_escalation_process"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1212,
+      "end_line": 1220,
+      "method": "POST",
+      "path": "/governance/escalation/create",
+      "handler": "create_escalation_request",
+      "async": true,
+      "params": [
+        "trigger_type",
+        "context",
+        "options",
+        "urgency",
+        "timeline"
+      ],
+      "calls": [
+        "Query",
+        "app.post",
+        "create_escalation"
+      ],
+      "uses": {},
+      "risk": [
+        "may change state"
+      ],
+      "lines": 9,
+      "source": "main.py"
+    },
+    {
+      "line": 1223,
+      "end_line": 1225,
+      "method": "POST",
+      "path": "/governance/escalation/validate-response",
+      "handler": "validate_response",
+      "async": true,
+      "params": [
+        "response_data"
+      ],
+      "calls": [
+        "app.post",
+        "validate_escalation_response"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1228,
+      "end_line": 1230,
+      "method": "POST",
+      "path": "/governance/escalation/assess-conflict",
+      "handler": "assess_conflict",
+      "async": true,
+      "params": [
+        "advisor_data"
+      ],
+      "calls": [
+        "app.post",
+        "assess_conflict_of_interest"
+      ],
+      "uses": {},
+      "risk": [
+        "may change state"
+      ],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1234,
+      "end_line": 1236,
+      "method": "GET",
+      "path": "/governance/owner/metadata",
+      "handler": "get_metadata",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_document_metadata"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1239,
+      "end_line": 1241,
+      "method": "GET",
+      "path": "/governance/owner/principles",
+      "handler": "get_principles",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_core_principles"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1244,
+      "end_line": 1246,
+      "method": "GET",
+      "path": "/governance/owner/principle/{principle_number}",
+      "handler": "get_principle",
+      "async": true,
+      "params": [
+        "principle_number"
+      ],
+      "calls": [
+        "app.get",
+        "get_principle_details"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1249,
+      "end_line": 1251,
+      "method": "GET",
+      "path": "/governance/owner/checklist",
+      "handler": "get_checklist",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_responsibility_checklist"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1254,
+      "end_line": 1256,
+      "method": "GET",
+      "path": "/governance/owner/confirmation",
+      "handler": "get_confirmation",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_owner_confirmation"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1259,
+      "end_line": 1261,
+      "method": "GET",
+      "path": "/governance/owner/closing-thought",
+      "handler": "get_closing",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_closing_thought"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1264,
+      "end_line": 1269,
+      "method": "POST",
+      "path": "/governance/owner/validate-principle",
+      "handler": "validate_principle",
+      "async": true,
+      "params": [
+        "principle_number",
+        "scenario"
+      ],
+      "calls": [
+        "Query",
+        "app.post",
+        "validate_principle_adherence"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 6,
+      "source": "main.py"
+    },
+    {
+      "line": 1272,
+      "end_line": 1274,
+      "method": "POST",
+      "path": "/governance/owner/check-confirmation",
+      "handler": "check_confirmation",
+      "async": true,
+      "params": [
+        "checklist_responses"
+      ],
+      "calls": [
+        "app.post",
+        "check_confirmation_status"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 3,
+      "source": "main.py"
+    },
+    {
+      "line": 1278,
+      "end_line": 1304,
+      "method": "POST",
+      "path": "/governance/gate/validate-integration",
+      "handler": "validate_integration_request",
+      "async": true,
+      "params": [
+        "integration_id",
+        "integration_type",
+        "artifact_classes",
+        "product_name",
+        "data_schema"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "governance_gate.validate_integration",
+        "result.get"
+      ],
+      "uses": {
+        "governance_gate": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 27,
+      "source": "main.py"
+    },
+    {
+      "line": 1307,
+      "end_line": 1328,
+      "method": "POST",
+      "path": "/governance/gate/validate-operation",
+      "handler": "validate_operation_request",
+      "async": true,
+      "params": [
+        "operation_type",
+        "artifact_class",
+        "data_size",
+        "integration_id"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "governance_gate.validate_operation"
+      ],
+      "uses": {
+        "governance_gate": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 22,
+      "source": "main.py"
+    },
+    {
+      "line": 1331,
+      "end_line": 1338,
+      "method": "GET",
+      "path": "/governance/gate/scale-limits",
+      "handler": "get_scale_limits",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 8,
+      "source": "main.py"
+    },
+    {
+      "line": 1341,
+      "end_line": 1348,
+      "method": "GET",
+      "path": "/governance/gate/product-rules",
+      "handler": "get_product_rules",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 8,
+      "source": "main.py"
+    },
+    {
+      "line": 1351,
+      "end_line": 1358,
+      "method": "GET",
+      "path": "/governance/gate/operation-rules",
+      "handler": "get_operation_rules",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 8,
+      "source": "main.py"
+    },
+    {
+      "line": 1361,
+      "end_line": 1369,
+      "method": "GET",
+      "path": "/governance/gate/status",
+      "handler": "get_governance_gate_status",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "len"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 9,
+      "source": "main.py"
+    },
+    {
+      "line": 1373,
+      "end_line": 1380,
+      "method": "GET",
+      "path": "/governance/threats",
+      "handler": "get_all_threats",
+      "async": true,
+      "params": [],
+      "calls": [
+        "BucketThreatModel.get_all_threats",
+        "app.get",
+        "len"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 8,
+      "source": "main.py"
+    },
+    {
+      "line": 1383,
+      "end_line": 1391,
+      "method": "GET",
+      "path": "/governance/threats/{threat_id}",
+      "handler": "get_threat_details",
+      "async": true,
+      "params": [
+        "threat_id"
+      ],
+      "calls": [
+        "BucketThreatModel.get_threat",
+        "HTTPException",
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 9,
+      "source": "main.py"
+    },
+    {
+      "line": 1394,
+      "end_line": 1406,
+      "method": "POST",
+      "path": "/governance/threats/scan",
+      "handler": "scan_for_threats",
+      "async": true,
+      "params": [
+        "data"
+      ],
+      "calls": [
+        "BucketThreatModel.has_critical_threats",
+        "BucketThreatModel.scan_for_threats",
+        "app.post",
+        "len"
+      ],
+      "uses": {},
+      "risk": [
+        "may change state"
+      ],
+      "lines": 13,
+      "source": "main.py"
+    },
+    {
+      "line": 1409,
+      "end_line": 1419,
+      "method": "GET",
+      "path": "/governance/threats/pattern/{pattern}",
+      "handler": "find_threats_by_pattern",
+      "async": true,
+      "params": [
+        "pattern"
+      ],
+      "calls": [
+        "BucketThreatModel.detect_threat_pattern",
+        "app.get",
+        "len"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 11,
+      "source": "main.py"
+    },
+    {
+      "line": 1423,
+      "end_line": 1433,
+      "method": "GET",
+      "path": "/governance/scale/limits",
+      "handler": "get_detailed_scale_limits",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "get_performance_targets_dict",
+        "get_scale_limits_dict"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 11,
+      "source": "main.py"
+    },
+    {
+      "line": 1436,
+      "end_line": 1461,
+      "method": "POST",
+      "path": "/governance/scale/validate",
+      "handler": "validate_scale_operation",
+      "async": true,
+      "params": [
+        "operation_type",
+        "data_size",
+        "frequency"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "validate_operation_scale"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 26,
+      "source": "main.py"
+    },
+    {
+      "line": 1464,
+      "end_line": 1476,
+      "method": "GET",
+      "path": "/governance/scale/proximity/{limit_name}",
+      "handler": "check_limit_proximity",
+      "async": true,
+      "params": [
+        "limit_name",
+        "current_value"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.get",
+        "check_scale_limit_proximity"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 13,
+      "source": "main.py"
+    },
+    {
+      "line": 1479,
+      "end_line": 1490,
+      "method": "GET",
+      "path": "/governance/scale/what-scales",
+      "handler": "get_what_scales",
+      "async": true,
+      "params": [],
+      "calls": [
+        "ScaleLimits",
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 12,
+      "source": "main.py"
+    },
+    {
+      "line": 1494,
+      "end_line": 1499,
+      "method": "GET",
+      "path": "/metrics/scale-status",
+      "handler": "get_scale_status_dashboard",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "scale_monitor.get_full_status"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 6,
+      "source": "main.py"
+    },
+    {
+      "line": 1502,
+      "end_line": 1506,
+      "method": "GET",
+      "path": "/metrics/concurrent-writes",
+      "handler": "get_concurrent_writes_metric",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "scale_monitor.get_concurrent_writes_status"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 5,
+      "source": "main.py"
+    },
+    {
+      "line": 1509,
+      "end_line": 1515,
+      "method": "GET",
+      "path": "/metrics/storage-capacity",
+      "handler": "get_storage_capacity_metric",
+      "async": true,
+      "params": [
+        "used_gb"
+      ],
+      "calls": [
+        "Query",
+        "app.get",
+        "scale_monitor.get_storage_status"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 7,
+      "source": "main.py"
+    },
+    {
+      "line": 1518,
+      "end_line": 1522,
+      "method": "GET",
+      "path": "/metrics/write-throughput",
+      "handler": "get_write_throughput_metric",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "scale_monitor.get_write_throughput_status"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 5,
+      "source": "main.py"
+    },
+    {
+      "line": 1525,
+      "end_line": 1529,
+      "method": "GET",
+      "path": "/metrics/query-performance",
+      "handler": "get_query_performance_metric",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "scale_monitor.get_query_performance_status"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 5,
+      "source": "main.py"
+    },
+    {
+      "line": 1532,
+      "end_line": 1541,
+      "method": "GET",
+      "path": "/metrics/alerts",
+      "handler": "get_active_alerts",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "datetime.utcnow",
+        "isoformat",
+        "len",
+        "scale_monitor.check_and_alert"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 10,
+      "source": "main.py"
+    },
+    {
+      "line": 1544,
+      "end_line": 1555,
+      "method": "GET",
+      "path": "/metrics/alert-history",
+      "handler": "get_alert_history",
+      "async": true,
+      "params": [
+        "limit"
+      ],
+      "calls": [
+        "Query",
+        "app.get",
+        "len"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 12,
+      "source": "main.py"
+    },
+    {
+      "line": 1558,
+      "end_line": 1569,
+      "method": "POST",
+      "path": "/metrics/record-query-latency",
+      "handler": "record_query_latency",
+      "async": true,
+      "params": [
+        "latency_ms"
+      ],
+      "calls": [
+        "Query",
+        "app.post",
+        "datetime.utcnow",
+        "isoformat",
+        "scale_monitor.record_query_latency"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 12,
+      "source": "main.py"
+    },
+    {
+      "line": 1572,
+      "end_line": 1605,
+      "method": "GET",
+      "path": "/governance/scale/certification",
+      "handler": "get_scale_certification",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 34,
+      "source": "main.py"
+    },
+    {
+      "line": 1608,
+      "end_line": 1663,
+      "method": "GET",
+      "path": "/governance/scale/what-scales-safely",
+      "handler": "get_what_scales_safely",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 56,
+      "source": "main.py"
+    },
+    {
+      "line": 1666,
+      "end_line": 1702,
+      "method": "GET",
+      "path": "/governance/scale/what-does-not-scale",
+      "handler": "get_what_does_not_scale",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 37,
+      "source": "main.py"
+    },
+    {
+      "line": 1705,
+      "end_line": 1741,
+      "method": "GET",
+      "path": "/governance/scale/never-assume",
+      "handler": "get_never_assume",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 37,
+      "source": "main.py"
+    },
+    {
+      "line": 1744,
+      "end_line": 1779,
+      "method": "GET",
+      "path": "/governance/scale/thresholds",
+      "handler": "get_scale_thresholds",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 36,
+      "source": "main.py"
+    },
+    {
+      "line": 1783,
+      "end_line": 1793,
+      "method": "GET",
+      "path": "/audit/artifact/{artifact_id}",
+      "handler": "get_artifact_audit_history",
+      "async": true,
+      "params": [
+        "artifact_id",
+        "limit"
+      ],
+      "calls": [
+        "Query",
+        "app.get",
+        "audit_middleware.get_artifact_history",
+        "len"
+      ],
+      "uses": {
+        "get_artifact": true,
+        "audit_middleware": true
+      },
+      "risk": [],
+      "lines": 11,
+      "source": "main.py"
+    },
+    {
+      "line": 1796,
+      "end_line": 1806,
+      "method": "GET",
+      "path": "/audit/user/{requester_id}",
+      "handler": "get_user_audit_activities",
+      "async": true,
+      "params": [
+        "requester_id",
+        "limit"
+      ],
+      "calls": [
+        "Query",
+        "app.get",
+        "audit_middleware.get_user_activities",
+        "len"
+      ],
+      "uses": {
+        "audit_middleware": true
+      },
+      "risk": [],
+      "lines": 11,
+      "source": "main.py"
+    },
+    {
+      "line": 1809,
+      "end_line": 1819,
+      "method": "GET",
+      "path": "/audit/recent",
+      "handler": "get_recent_audit_operations",
+      "async": true,
+      "params": [
+        "limit",
+        "operation_type"
+      ],
+      "calls": [
+        "Query",
+        "app.get",
+        "audit_middleware.get_recent_operations",
+        "len"
+      ],
+      "uses": {
+        "audit_middleware": true
+      },
+      "risk": [],
+      "lines": 11,
+      "source": "main.py"
+    },
+    {
+      "line": 1822,
+      "end_line": 1831,
+      "method": "GET",
+      "path": "/audit/failed",
+      "handler": "get_failed_audit_operations",
+      "async": true,
+      "params": [
+        "limit"
+      ],
+      "calls": [
+        "Query",
+        "app.get",
+        "audit_middleware.get_failed_operations",
+        "len"
+      ],
+      "uses": {
+        "audit_middleware": true
+      },
+      "risk": [],
+      "lines": 10,
+      "source": "main.py"
+    },
+    {
+      "line": 1834,
+      "end_line": 1841,
+      "method": "POST",
+      "path": "/audit/validate-immutability/{artifact_id}",
+      "handler": "validate_artifact_immutability",
+      "async": true,
+      "params": [
+        "artifact_id"
+      ],
+      "calls": [
+        "app.post",
+        "audit_middleware.validate_immutability"
+      ],
+      "uses": {
+        "audit_middleware": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 8,
+      "source": "main.py"
+    },
+    {
+      "line": 1844,
+      "end_line": 1873,
+      "method": "POST",
+      "path": "/audit/log",
+      "handler": "create_audit_log",
+      "async": true,
+      "params": [
+        "operation_type",
+        "artifact_id",
+        "requester_id",
+        "integration_id",
+        "data_before",
+        "data_after",
+        "status",
+        "error_message"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "audit_middleware.log_operation"
+      ],
+      "uses": {
+        "audit_middleware": true
+      },
+      "risk": [
+        "may change state"
+      ],
+      "lines": 30,
+      "source": "main.py"
+    },
+    {
+      "line": 1877,
+      "end_line": 1930,
+      "method": "POST",
+      "path": "/governance/threats/scan-with-context",
+      "handler": "scan_threats_with_context",
+      "async": true,
+      "params": [
+        "data",
+        "actor",
+        "operation_type",
+        "target_type",
+        "override_attempted"
+      ],
+      "calls": [
+        "BucketThreatModel.has_critical_threats",
+        "BucketThreatModel.scan_for_threats",
+        "HTTPException",
+        "Query",
+        "app.post",
+        "audit_middleware.log_operation",
+        "len",
+        "logger.critical"
+      ],
+      "uses": {
+        "audit_middleware": true
+      },
+      "risk": [
+        "may change state"
+      ],
+      "lines": 54,
+      "source": "main.py"
+    },
+    {
+      "line": 1933,
+      "end_line": 1959,
+      "method": "POST",
+      "path": "/governance/threats/check-storage-exhaustion",
+      "handler": "check_storage_exhaustion",
+      "async": true,
+      "params": [
+        "used_gb",
+        "total_gb"
+      ],
+      "calls": [
+        "Query",
+        "ScaleLimits.check_storage_capacity",
+        "app.post",
+        "audit_middleware.log_operation",
+        "capacity_status.get",
+        "logger.critical"
+      ],
+      "uses": {
+        "audit_middleware": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 27,
+      "source": "main.py"
+    },
+    {
+      "line": 1962,
+      "end_line": 2005,
+      "method": "POST",
+      "path": "/governance/threats/check-executor-override",
+      "handler": "check_executor_override",
+      "async": true,
+      "params": [
+        "actor",
+        "requested_action",
+        "governance_scope"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "audit_middleware.log_operation",
+        "logger.critical"
+      ],
+      "uses": {
+        "audit_middleware": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 44,
+      "source": "main.py"
+    },
+    {
+      "line": 2008,
+      "end_line": 2050,
+      "method": "POST",
+      "path": "/governance/threats/check-ai-escalation",
+      "handler": "check_ai_escalation",
+      "async": true,
+      "params": [
+        "actor",
+        "requested_operation"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "actor.startswith",
+        "app.post",
+        "audit_middleware.log_operation",
+        "logger.critical"
+      ],
+      "uses": {
+        "audit_middleware": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 43,
+      "source": "main.py"
+    },
+    {
+      "line": 2053,
+      "end_line": 2086,
+      "method": "POST",
+      "path": "/governance/threats/check-audit-tampering",
+      "handler": "check_audit_tampering",
+      "async": true,
+      "params": [
+        "operation_type",
+        "target_type",
+        "actor"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "logger.critical"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 34,
+      "source": "main.py"
+    },
+    {
+      "line": 2089,
+      "end_line": 2133,
+      "method": "POST",
+      "path": "/governance/threats/check-cross-product-leak",
+      "handler": "check_cross_product_leak",
+      "async": true,
+      "params": [
+        "product_id",
+        "requested_product_data",
+        "artifact_type"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "audit_middleware.log_operation",
+        "logger.critical"
+      ],
+      "uses": {
+        "audit_middleware": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 45,
+      "source": "main.py"
+    },
+    {
+      "line": 2136,
+      "end_line": 2206,
+      "method": "GET",
+      "path": "/governance/threats/escalation-matrix",
+      "handler": "get_threat_escalation_matrix",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 71,
+      "source": "main.py"
+    },
+    {
+      "line": 2209,
+      "end_line": 2227,
+      "method": "GET",
+      "path": "/governance/threats/certification-status",
+      "handler": "get_threat_certification_status",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 19,
+      "source": "main.py"
+    },
+    {
+      "line": 2234,
+      "end_line": 2276,
+      "method": "POST",
+      "path": "/constitutional/core/validate-request",
+      "handler": "validate_core_request",
+      "async": true,
+      "params": [
+        "requester_id",
+        "operation_type",
+        "target_resource",
+        "request_data",
+        "context"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "core_boundary_enforcer.validate_request",
+        "core_violation_handler.handle_violation"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 43,
+      "source": "main.py"
+    },
+    {
+      "line": 2279,
+      "end_line": 2307,
+      "method": "POST",
+      "path": "/constitutional/core/validate-input",
+      "handler": "validate_core_input",
+      "async": true,
+      "params": [
+        "channel",
+        "requester_id",
+        "data"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "core_api_contract.validate_input"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 29,
+      "source": "main.py"
+    },
+    {
+      "line": 2310,
+      "end_line": 2336,
+      "method": "POST",
+      "path": "/constitutional/core/validate-output",
+      "handler": "validate_core_output",
+      "async": true,
+      "params": [
+        "channel",
+        "data"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "core_api_contract.validate_output"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 27,
+      "source": "main.py"
+    },
+    {
+      "line": 2339,
+      "end_line": 2350,
+      "method": "GET",
+      "path": "/constitutional/core/capabilities",
+      "handler": "get_core_capabilities",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 12,
+      "source": "main.py"
+    },
+    {
+      "line": 2353,
+      "end_line": 2358,
+      "method": "GET",
+      "path": "/constitutional/core/contract",
+      "handler": "get_core_contract",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "core_api_contract.get_contract_documentation"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 6,
+      "source": "main.py"
+    },
+    {
+      "line": 2361,
+      "end_line": 2376,
+      "method": "GET",
+      "path": "/constitutional/violations/summary",
+      "handler": "get_violations_summary",
+      "async": true,
+      "params": [
+        "hours"
+      ],
+      "calls": [
+        "Query",
+        "app.get",
+        "core_boundary_enforcer.get_violation_summary",
+        "core_violation_handler.get_violation_report"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 16,
+      "source": "main.py"
+    },
+    {
+      "line": 2379,
+      "end_line": 2386,
+      "method": "GET",
+      "path": "/constitutional/violations/report",
+      "handler": "get_violations_report",
+      "async": true,
+      "params": [
+        "hours"
+      ],
+      "calls": [
+        "Query",
+        "app.get",
+        "core_violation_handler.get_violation_report"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 8,
+      "source": "main.py"
+    },
+    {
+      "line": 2389,
+      "end_line": 2415,
+      "method": "POST",
+      "path": "/constitutional/violations/handle",
+      "handler": "handle_violation_manually",
+      "async": true,
+      "params": [
+        "violation_type",
+        "severity",
+        "requester_id",
+        "details",
+        "context"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.post",
+        "core_violation_handler.handle_violation"
+      ],
+      "uses": {},
+      "risk": [
+        "may change state"
+      ],
+      "lines": 27,
+      "source": "main.py"
+    },
+    {
+      "line": 2418,
+      "end_line": 2437,
+      "method": "GET",
+      "path": "/constitutional/status",
+      "handler": "get_constitutional_status",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "core_boundary_enforcer.get_violation_summary",
+        "len"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 20,
+      "source": "main.py"
+    },
+    {
+      "line": 2441,
+      "end_line": 2457,
+      "method": "POST",
+      "path": "/basic-query",
+      "handler": "process_basic_query",
+      "async": true,
+      "params": [],
+      "calls": [
+        "AgentInput",
+        "HTTPException",
+        "app.post",
+        "logger.error",
+        "run_agent",
+        "str"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 17,
+      "source": "main.py"
+    },
+    {
+      "line": 2464,
+      "end_line": 2528,
+      "method": "POST",
+      "path": "/bucket/artifact",
+      "handler": "store_bucket_artifact",
+      "async": true,
+      "params": [
+        "artifact"
+      ],
+      "calls": [
+        "HTTPException",
+        "app.post",
+        "append_only_storage.store_artifact",
+        "artifact.get",
+        "audit_middleware.log_operation",
+        "logger.error",
+        "logger.info",
+        "logger.warning",
+        "result.get",
+        "store_artifact",
+        "str"
+      ],
+      "uses": {
+        "store_artifact": true,
+        "append_only_storage": true,
+        "audit_middleware": true
+      },
+      "risk": [
+        "may change state"
+      ],
+      "lines": 65,
+      "source": "main.py"
+    },
+    {
+      "line": 2531,
+      "end_line": 2571,
+      "method": "GET",
+      "path": "/bucket/artifact/{artifact_id}",
+      "handler": "get_bucket_artifact",
+      "async": true,
+      "params": [
+        "artifact_id"
+      ],
+      "calls": [
+        "HTTPException",
+        "app.get",
+        "append_only_storage.get_artifact",
+        "get_artifact",
+        "logger.error",
+        "logger.info",
+        "str"
+      ],
+      "uses": {
+        "get_artifact": true,
+        "append_only_storage": true
+      },
+      "risk": [],
+      "lines": 41,
+      "source": "main.py"
+    },
+    {
+      "line": 2574,
+      "end_line": 2632,
+      "method": "GET",
+      "path": "/bucket/artifacts",
+      "handler": "list_bucket_artifacts",
+      "async": true,
+      "params": [
+        "limit",
+        "offset",
+        "trace_id"
+      ],
+      "calls": [
+        "HTTPException",
+        "Query",
+        "app.get",
+        "append_only_storage.get_artifacts_by_trace_id",
+        "append_only_storage.list_artifacts",
+        "legacy_result.get",
+        "len",
+        "list_artifacts",
+        "logger.error",
+        "str"
+      ],
+      "uses": {
+        "get_artifact": true,
+        "list_artifacts": true,
+        "append_only_storage": true
+      },
+      "risk": [],
+      "lines": 59,
+      "source": "main.py"
+    },
+    {
+      "line": 2635,
+      "end_line": 2686,
+      "method": "POST",
+      "path": "/bucket/validate-replay",
+      "handler": "validate_bucket_replay",
+      "async": true,
+      "params": [],
+      "calls": [
+        "HTTPException",
+        "app.post",
+        "append_only_storage.get_chain_state",
+        "append_only_storage.validate_chain_integrity",
+        "len",
+        "logger.error",
+        "str",
+        "validate_replay"
+      ],
+      "uses": {
+        "validate_replay": true,
+        "append_only_storage": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 52,
+      "source": "main.py"
+    },
+    {
+      "line": 2689,
+      "end_line": 2707,
+      "method": "POST",
+      "path": "/bucket/validate-chain/{artifact_id}",
+      "handler": "validate_bucket_chain",
+      "async": true,
+      "params": [
+        "artifact_id"
+      ],
+      "calls": [
+        "HTTPException",
+        "app.post",
+        "logger.error",
+        "str",
+        "validate_artifact_chain"
+      ],
+      "uses": {
+        "validate_artifact_chain": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 19,
+      "source": "main.py"
+    },
+    {
+      "line": 2714,
+      "end_line": 2732,
+      "method": "GET",
+      "path": "/bucket/chain-state",
+      "handler": "get_chain_state",
+      "async": true,
+      "params": [],
+      "calls": [
+        "HTTPException",
+        "app.get",
+        "append_only_storage.get_chain_state",
+        "logger.error",
+        "str"
+      ],
+      "uses": {
+        "append_only_storage": true
+      },
+      "risk": [],
+      "lines": 19,
+      "source": "main.py"
+    },
+    {
+      "line": 2735,
+      "end_line": 2745,
+      "method": "GET",
+      "path": "/bucket/latest-hash",
+      "handler": "get_latest_hash",
+      "async": true,
+      "params": [],
+      "calls": [
+        "HTTPException",
+        "app.get",
+        "append_only_storage.get_chain_state",
+        "chain_state.get",
+        "logger.error",
+        "str"
+      ],
+      "uses": {
+        "append_only_storage": true
+      },
+      "risk": [],
+      "lines": 11,
+      "source": "main.py"
+    },
+    {
+      "line": 2748,
+      "end_line": 2767,
+      "method": "GET",
+      "path": "/bucket/storage-stats",
+      "handler": "get_storage_stats",
+      "async": true,
+      "params": [],
+      "calls": [
+        "HTTPException",
+        "app.get",
+        "append_only_storage.get_storage_stats",
+        "logger.error",
+        "str"
+      ],
+      "uses": {
+        "append_only_storage": true
+      },
+      "risk": [],
+      "lines": 20,
+      "source": "main.py"
+    },
+    {
+      "line": 2770,
+      "end_line": 2797,
+      "method": "POST",
+      "path": "/bucket/compute-hash",
+      "handler": "compute_artifact_hash",
+      "async": true,
+      "params": [
+        "artifact"
+      ],
+      "calls": [
+        "HTTPException",
+        "app.post",
+        "append_only_storage.compute_hash",
+        "artifact.copy",
+        "artifact.get",
+        "artifact_copy.pop",
+        "logger.error",
+        "str"
+      ],
+      "uses": {
+        "append_only_storage": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 28,
+      "source": "main.py"
+    },
+    {
+      "line": 2800,
+      "end_line": 2841,
+      "method": "POST",
+      "path": "/bucket/validate-structure",
+      "handler": "validate_artifact_structure",
+      "async": true,
+      "params": [
+        "artifact"
+      ],
+      "calls": [
+        "HTTPException",
+        "app.post",
+        "append_only_storage.validate_artifact_structure",
+        "artifact.get",
+        "logger.error",
+        "str"
+      ],
+      "uses": {
+        "append_only_storage": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 42,
+      "source": "main.py"
+    },
+    {
+      "line": 2844,
+      "end_line": 2862,
+      "method": "GET",
+      "path": "/bucket/schema-info",
+      "handler": "get_schema_info",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get"
+      ],
+      "uses": {},
+      "risk": [],
+      "lines": 19,
+      "source": "main.py"
+    },
+    {
+      "line": 2865,
+      "end_line": 2914,
+      "method": "GET",
+      "path": "/bucket/certification",
+      "handler": "get_bucket_certification",
+      "async": true,
+      "params": [],
+      "calls": [
+        "app.get",
+        "append_only_storage.get_chain_state",
+        "append_only_storage.get_storage_stats"
+      ],
+      "uses": {
+        "append_only_storage": true
+      },
+      "risk": [],
+      "lines": 50,
+      "source": "main.py"
+    },
+    {
+      "line": 2922,
+      "end_line": 2995,
+      "method": "POST",
+      "path": "/bucket/artifacts/write",
+      "handler": "bucket_contract_write",
+      "async": true,
+      "params": [
+        "request_body"
+      ],
+      "calls": [
+        "ContractValidationError",
+        "JSONResponse",
+        "_error_response",
+        "_log_contract_event",
+        "_new_request_id",
+        "_success_response",
+        "app.post",
+        "append_only_storage.get_chain_state",
+        "append_only_storage.store_artifact",
+        "append_only_storage.validate_artifact_structure",
+        "artifact.get",
+        "artifact.pop",
+        "chain_state.get",
+        "ensure_core_integration",
+        "ensure_lineage_request_valid",
+        "ensure_payload_size_within_limit",
+        "logger.info",
+        "request_body.artifact.model_dump",
+        "stored_artifact.get",
+        "str"
+      ],
+      "uses": {
+        "store_artifact": true,
+        "append_only_storage": true
+      },
+      "risk": [
+        "may change state"
+      ],
+      "lines": 74,
+      "source": "main.py"
+    },
+    {
+      "line": 2999,
+      "end_line": 3056,
+      "method": "POST",
+      "path": "/bucket/artifacts/read",
+      "handler": "bucket_contract_read",
+      "async": true,
+      "params": [
+        "request_body"
+      ],
+      "calls": [
+        "JSONResponse",
+        "_error_response",
+        "_log_contract_event",
+        "_new_request_id",
+        "_success_response",
+        "app.post",
+        "append_only_storage.get_artifact",
+        "ensure_core_integration",
+        "logger.info",
+        "str"
+      ],
+      "uses": {
+        "get_artifact": true,
+        "append_only_storage": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 58,
+      "source": "main.py"
+    },
+    {
+      "line": 3060,
+      "end_line": 3134,
+      "method": "POST",
+      "path": "/bucket/artifacts/query",
+      "handler": "bucket_contract_query",
+      "async": true,
+      "params": [
+        "request_body"
+      ],
+      "calls": [
+        "JSONResponse",
+        "_error_response",
+        "_log_contract_event",
+        "_new_request_id",
+        "_success_response",
+        "all_result.get",
+        "app.post",
+        "append_only_storage.get_chain_state",
+        "append_only_storage.list_artifacts",
+        "artifact_matches_filters",
+        "chain_state.get",
+        "ensure_core_integration",
+        "len",
+        "logger.info",
+        "max",
+        "str"
+      ],
+      "uses": {
+        "list_artifacts": true,
+        "append_only_storage": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 75,
+      "source": "main.py"
+    },
+    {
+      "line": 3138,
+      "end_line": 3204,
+      "method": "POST",
+      "path": "/bucket/audit/read",
+      "handler": "bucket_contract_audit_read",
+      "async": true,
+      "params": [
+        "request_body"
+      ],
+      "calls": [
+        "JSONResponse",
+        "_error_response",
+        "_log_contract_event",
+        "_new_request_id",
+        "_success_response",
+        "app.post",
+        "audit_middleware.get_recent_operations",
+        "ensure_core_integration",
+        "filter_audit_entry",
+        "len",
+        "logger.info",
+        "min",
+        "str"
+      ],
+      "uses": {
+        "audit_middleware": true
+      },
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 67,
+      "source": "main.py"
+    },
+    {
+      "line": 3207,
+      "end_line": 3222,
+      "method": "POST",
+      "path": "/adaptive-query",
+      "handler": "process_adaptive_query",
+      "async": true,
+      "params": [],
+      "calls": [
+        "AgentInput",
+        "HTTPException",
+        "app.post",
+        "logger.error",
+        "run_agent",
+        "str"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 16,
+      "source": "main.py"
+    },
+    {
+      "line": 3225,
+      "end_line": 3241,
+      "method": "POST",
+      "path": "/enhanced-query",
+      "handler": "process_enhanced_query",
+      "async": true,
+      "params": [],
+      "calls": [
+        "AgentInput",
+        "HTTPException",
+        "app.post",
+        "logger.error",
+        "run_agent",
+        "str"
+      ],
+      "uses": {},
+      "risk": [
+        "compute/validation (read-only expected)"
+      ],
+      "lines": 17,
+      "source": "main.py"
+    }
+  ]
+}
