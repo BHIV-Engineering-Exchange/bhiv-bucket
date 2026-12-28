@@ -20,7 +20,7 @@ def test_hash_service():
         "artifact_id": "test1",
         "source_module_id": "test_module",
         "schema_version": "1.0.0",
-        "timestamp_utc": "2025-01-19T10:00:00Z",
+        "timestamp_utc": "2025-01-19T10:00:00Z", 
         "artifact_type": "truth_event"
     }
     
@@ -158,3 +158,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               

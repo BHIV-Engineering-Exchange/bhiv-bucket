@@ -259,3 +259,4 @@ if __name__ == "__main__":
         print("❌ Cannot connect to server. Please start the server first.")
     except Exception as e:
         print(f"❌ Error: {e}")
+    

@@ -109,3 +109,13 @@ curl -X POST http://localhost:8000/bucket/artifact \
 **Date:** 2025-01-19  
 **Owner:** Ashmit_Pandey  
 **Enforcement:** AUTOMATIC  
+                  
+
+
+## MongoDB Atlas Backend (`BUCKET_STORAGE=mongo`)
+
+- **Switch:** Set `BUCKET_STORAGE=mongo` (default is `file`), `MONGODB_URI`, `MONGODB_DB` (default `workflow_ai`), and `ARTIFACT_COLLECTION` (default `artifacts`).
+- **Indexes:** `uniq_artifact_id` (`artifact_id`, unique), `uniq_sequence` (`sequence`, unique), and `idx_trace_id` (`trace_id`).
+- **Least-Privilege Atlas User:** Grant `insert` + `find` on `artifacts` and `find` + `update` on `chain_state` within `workflow_ai` only (no `dropCollection` or `delete`).
+- **Migration:** Run `python scripts/migrate_artifacts_to_mongo.py --dry-run` then `python scripts/migrate_artifacts_to_mongo.py`.
+- **Rollback:** Set `BUCKET_STORAGE=file` and restart the service.

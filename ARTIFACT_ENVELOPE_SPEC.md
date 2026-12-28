@@ -34,7 +34,7 @@ Every artifact MUST contain these fields:
 
 ### schema_version
 - **Type:** String
-- **Required:** Yes
+- **Required:** Yes                                                      
 - **Allowed Values:** `["1.0.0"]`
 - **Purpose:** Schema version for validation
 - **Immutable:** Yes
@@ -46,7 +46,7 @@ Every artifact MUST contain these fields:
 - **Purpose:** Integrity verification
 - **Computation:** Deterministic hash of all fields except artifact_hash itself
 
-### timestamp_utc
+### timestamp_utc                       
 - **Type:** String (ISO 8601)
 - **Required:** Yes
 - **Format:** `YYYY-MM-DDTHH:MM:SSZ`

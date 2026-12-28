@@ -75,3 +75,4 @@ Notes and recommendations
 - Use staging for demo runs to avoid modifying production chain unexpectedly.
 - Ensure SVACS producer includes `trace_id` either top-level or inside `payload` according to deployed contract; prefer top-level when contract allows.
 - For real integrations, agree on namespace and product metadata in `source_module_id` and `payload.metadata` fields.
+           

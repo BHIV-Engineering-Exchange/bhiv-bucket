@@ -1,0 +1,36 @@
+baskets:
+total 111
+drwxr-xr-x 1 pc44 197121     0 May  2  2026 .
+drwxr-xr-x 1 pc44 197121     0 Dec 26 11:18 ..
+drwxr-xr-x 1 pc44 197121     0 May  2  2026 __pycache__
+-rw-r--r-- 1 pc44 197121 17718 May  2  2026 basket_manager.py
+-rw-r--r-- 1 pc44 197121   170 May  2  2026 Cashflow + Law agnet.json
+-rw-r--r-- 1 pc44 197121   188 May  2  2026 chained_test.json
+-rw-r--r-- 1 pc44 197121   178 May  2  2026 coordinator_test.json
+-rw-r--r-- 1 pc44 197121   186 May  2  2026 enhanced_logging_test.json
+-rw-r--r-- 1 pc44 197121   185 May  2  2026 error_logging_test.json
+-rw-r--r-- 1 pc44 197121   189 May  2  2026 final_logging_test.json
+-rw-r--r-- 1 pc44 197121   145 May  2  2026 finance_daily_check.json
+-rw-r--r-- 1 pc44 197121   151 May  2  2026 financial_operations.json
+-rw-r--r-- 1 pc44 197121   161 May  2  2026 goal_test.json
+-rw-r--r-- 1 pc44 197121   140 May  2  2026 gurukul_practice.json
+-rw-r--r-- 1 pc44 197121   169 May  2  2026 Law agent.json
+-rw-r--r-- 1 pc44 197121   358 May  2  2026 law_agent_test.json
+-rw-r--r-- 1 pc44 197121   205 May  2  2026 multi_agent_test.json
+-rw-r--r-- 1 pc44 197121   169 May  2  2026 test_basket.json
+-rw-r--r-- 1 pc44 197121   167 May  2  2026 test_cashflow.json
+-rw-r--r-- 1 pc44 197121   217 May  2  2026 text_to_json_test.json
+-rw-r--r-- 1 pc44 197121   135 May  2  2026 textTOjson.json
+-rw-r--r-- 1 pc44 197121   139 May  2  2026 workflow_optimizer.json
+-rw-r--r-- 1 pc44 197121   174 May  2  2026 working_test.json
+
+data:
+total 85
+drwxr-xr-x 1 pc44 197121    0 Jun  9  2026 .
+drwxr-xr-x 1 pc44 197121    0 Dec 26 11:18 ..
+drwxr-xr-x 1 pc44 197121    0 May  2  2026 artifacts
+drwxr-xr-x 1 pc44 197121    0 May 20  2026 artifacts-staging
+-rw-r--r-- 1 pc44 197121    2 May  5  2026 bucket_artifacts.json
+-rw-r--r-- 1 pc44 197121 2243 Jun  9  2026 svacs_phase1_proof.json
+-rw-r--r-- 1 pc44 197121 1283 Jun  9  2026 tantra_phase2_proof.json
+c275926e0dcbc46961df262855990d85d794ce18536e2fe682e5760a0bdf16f5 *agents_and_baskets.yaml

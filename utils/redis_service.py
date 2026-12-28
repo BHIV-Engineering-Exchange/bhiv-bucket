@@ -298,3 +298,6 @@ class RedisService:
             finally:
                 self.client = None
                 self.connected = False
+
+
+                                                                                                                                                                                                                             
