@@ -5,7 +5,7 @@ import ArtifactsPanel from "./components/ArtifactsPanel";
 import IntegrityPanel from "./components/IntegrityPanel";
 import "./App.css";
 
-const VM_BASE_URL = "http://163.128.209.18:8012";
+const VM_BASE_URL = bucketApi.defaultBaseUrl;
 
 export default function App() {
   const [refreshSignal, setRefreshSignal] = useState(0);

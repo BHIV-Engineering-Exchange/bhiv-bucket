@@ -1,5 +1,6 @@
 const DEFAULT_BASE_URL =
-  import.meta.env.VITE_BUCKET_API_URL || "http://163.128.209.18:8012";
+  import.meta.env.VITE_BUCKET_API_URL ||
+  (typeof window !== "undefined" ? window.location.origin : "http://163.128.209.18:8012");
 
 export const STALE_AFTER_MS = 60_000;
 

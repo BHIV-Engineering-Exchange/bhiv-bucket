@@ -2,6 +2,7 @@ from fastapi import FastAPI, Query, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict
 from agents.agent_registry import AgentRegistry
 from agents.agent_runner import AgentRunner
@@ -3241,6 +3242,10 @@ async def process_enhanced_query(request: EnhancedLegalQueryRequest):
     except Exception as e:
         logger.error(f"Enhanced query error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+_ui_dist_dir = Path(__file__).parent / "admin-panel" / "dist"
+if _ui_dist_dir.exists():
+    app.mount("/", StaticFiles(directory=str(_ui_dist_dir), html=True), name="ui")
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", os.getenv("FASTAPI_PORT", 8000)))
