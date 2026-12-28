@@ -229,3 +229,4 @@ with open("data/svacs_phase1_proof.json", "w") as f:
     json.dump(proof, f, indent=2)
 
 print(f"\n  Proof JSON saved: data/svacs_phase1_proof.json")
+ 

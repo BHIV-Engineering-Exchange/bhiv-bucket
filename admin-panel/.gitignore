@@ -8,8 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-dist
-dist-ssr
+# dist is committed so FastAPI can serve the UI from /
 *.local
 
 # Editor directories and files

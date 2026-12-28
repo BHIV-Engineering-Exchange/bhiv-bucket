@@ -58,5 +58,5 @@ CREATE POLICY "Users can delete iterations for specs they own" ON iterations
       SELECT 1 FROM specs
       WHERE specs.id = iterations.spec_id
       AND specs.user_id = auth.uid()
-    )
+    ) 
   );

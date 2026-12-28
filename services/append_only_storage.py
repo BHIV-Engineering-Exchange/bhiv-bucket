@@ -43,7 +43,7 @@ class AppendOnlyStorage:
     """
     
     # Configuration
-    MAX_PAYLOAD_SIZE = 16 * 1024 * 1024  # 16MB (configurable)
+    MAX_PAYLOAD_SIZE = 15 * 1024 * 1024  # 15MB (keeps full BSON doc < 16MB limit)
     REQUIRED_METADATA_FIELDS = [
         "artifact_id",
         "trace_id",
@@ -508,5 +508,11 @@ class AppendOnlyStorage:
 
 
 # Global storage instance
-# The storage path can be overridden with the BHIV_ARTIFACT_PATH env var
-append_only_storage = AppendOnlyStorage()
+# BUCKET_STORAGE=file (default) or BUCKET_STORAGE=mongo
+# The file storage path can be overridden with the BHIV_ARTIFACT_PATH env var
+BUCKET_STORAGE = os.getenv("BUCKET_STORAGE", "file").strip().lower()
+if BUCKET_STORAGE == "mongo":
+    from services.mongo_append_only_storage import MongoAppendOnlyStorage
+    append_only_storage = MongoAppendOnlyStorage()
+else:
+    append_only_storage = AppendOnlyStorage()
