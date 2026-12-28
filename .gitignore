@@ -13,6 +13,9 @@ __pycache__/
 build/
 develop-eggs/
 dist/
+# The built admin-panel UI is tracked so the server can serve it from / after git pull
+!admin-panel/dist/
+!admin-panel/dist/**
 downloads/
 eggs/
 .eggs/
