@@ -334,7 +334,7 @@ Fields: `operation_type`, `artifact_id`, `requester_id`, `integration_id`, `stat
 |-------------|---------------|
 | Local development | `python main.py` or `uvicorn main:app --port 8000` |
 | Staging | `BHIV_ARTIFACT_PATH=data/artifacts-staging` |
-| Production (current) | Render / cloud host with persistent volume |
+| Production (current) | VM with persistent disk (`http://163.128.209.18:8012`) |
 | Yotta (sovereign) | See `BUCKET_PLATFORM_OPERATIONS.md` — Yotta readiness checklist |
 
 ### 10.3 High-Level Topology

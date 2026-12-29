@@ -224,7 +224,7 @@ All errors are audit-logged. Check `GET /audit/failed`.
 |---------|---------|------------|
 | `BHIV_ARTIFACT_PATH` | `data/artifacts-staging` | `/data/artifacts` |
 | `ENVIRONMENT` | `staging` | `production` |
-| Base URL | `http://127.0.0.1:8005` | `https://bhiv-bucket.onrender.com` |
+| Base URL | `http://127.0.0.1:8005` | `http://163.128.209.18:8012` |
 
 **Never** point staging at production data directories.
 
