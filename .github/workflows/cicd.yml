@@ -20,7 +20,7 @@ jobs:
         run: |
           sed "s|IMG_TAG|$short_sha|g" docker-compose.production.template.yml > docker-compose.production.yml
 
-      - name: Create stub .env for compose validation
+      - name: Create stub .env files for compose validation
         run: |
           cat <<EOF > .env
           FASTAPI_PORT=8000
@@ -28,6 +28,9 @@ jobs:
           REDIS_PORT=6379
           REDIS_PASSWORD=stub_password
           REDIS_USERNAME=default
+          EOF
+          cat <<EOF > frontend.env
+          VITE_BUCKET_API_URL=http://163.128.209.18:8012
           EOF
 
       - name: Validate Docker Compose files
@@ -73,6 +76,23 @@ jobs:
             --tag bhiv/bucket-backend:latest \
             -f Dockerfile .
 
+      - name: Create frontend.env file from secrets
+        run: |
+          cat <<'EOF' > frontend.env
+          ${{ secrets.FRONTEND_ENV_FILE }}
+          EOF
+          sed -i 's/\r$//' frontend.env
+          sed -i 's/^[[:space:]]*//' frontend.env
+
+      - name: Build and push frontend image
+        run: |
+          set -a; source frontend.env; set +a
+          docker buildx build --push \
+            --build-arg "VITE_BUCKET_API_URL=${VITE_BUCKET_API_URL:-}" \
+            --tag bhiv/bucket-frontend:${{ steps.vars.outputs.sha_short }} \
+            --tag bhiv/bucket-frontend:latest \
+            -f admin-panel/Dockerfile admin-panel
+
   deploy:
     name: Deploy to remote production VM via SSH
     needs: build
@@ -83,13 +103,18 @@ jobs:
         with:
           name: deployment-artifacts
 
-      - name: Create .env file from secrets
+      - name: Create .env and frontend.env files from secrets
         run: |
           echo "${{ secrets.ENV_FILE }}" | grep -v -E "DATABASE_URL|MONGODB_URI" > .env
+          cat <<'EOF' > frontend.env
+          ${{ secrets.FRONTEND_ENV_FILE }}
+          EOF
+          sed -i 's/\r$//' .env frontend.env
+          sed -i 's/^[[:space:]]*//' frontend.env
 
       - name: Tar deployment files
         run: |
-          tar -czf deployment.tar.gz docker-compose.production.template.yml .env
+          tar -czf deployment.tar.gz docker-compose.production.template.yml .env frontend.env
 
       - name: Install sshpass
         run: |
@@ -149,8 +174,8 @@ jobs:
             # Verify deployment status
             docker compose -f docker-compose.production.yml ps
             
-            # Health Check - Check docker status and query backend /health endpoint
-            echo "Waiting for backend service to be healthy..."
+            # Health Check - Check docker status and query backend /health and frontend endpoints
+            echo "Waiting for backend and frontend services to be healthy..."
             for i in {1..12}; do
               if docker compose -f docker-compose.production.yml ps --filter "status=running" --filter "health=unhealthy" -q >/dev/null 2>&1; then
                 UNHEALTHY_COUNT=$(docker compose -f docker-compose.production.yml ps --filter "status=running" --filter "health=unhealthy" -q | wc -l)
@@ -162,9 +187,12 @@ jobs:
               
               API_HEALTH=0
               curl -sf http://localhost:8012/health > /dev/null && API_HEALTH=1
+
+              FRONTEND_HEALTH=0
+              curl -sf http://localhost:3014/ > /dev/null && FRONTEND_HEALTH=1
               
-              if [ "$UNHEALTHY_COUNT" -eq 0 ] && [ "$STARTING_COUNT" -eq 0 ] && [ "$API_HEALTH" -eq 1 ]; then
-                echo "Bucket backend container and /health endpoint are healthy!"
+              if [ "$UNHEALTHY_COUNT" -eq 0 ] && [ "$STARTING_COUNT" -eq 0 ] && [ "$API_HEALTH" -eq 1 ] && [ "$FRONTEND_HEALTH" -eq 1 ]; then
+                echo "Bucket backend and frontend containers and endpoints are healthy!"
                 break
               fi
               
@@ -175,7 +203,7 @@ jobs:
                 exit 1
               fi
               
-              echo "Status: $STARTING_COUNT starting, $UNHEALTHY_COUNT unhealthy, api_health=$API_HEALTH. Retrying in 10s..."
+              echo "Status: $STARTING_COUNT starting, $UNHEALTHY_COUNT unhealthy, api_health=$API_HEALTH, frontend_health=$FRONTEND_HEALTH. Retrying in 10s..."
               sleep 10
             done
             
@@ -286,8 +314,11 @@ jobs:
                 
                 API_HEALTH=0
                 curl -sf http://localhost:8012/health > /dev/null && API_HEALTH=1
+
+                FRONTEND_HEALTH=0
+                curl -sf http://localhost:3014/ > /dev/null && FRONTEND_HEALTH=1
                 
-                if [ "$UNHEALTHY_COUNT" -eq 0 ] && [ "$STARTING_COUNT" -eq 0 ] && [ "$API_HEALTH" -eq 1 ]; then
+                if [ "$UNHEALTHY_COUNT" -eq 0 ] && [ "$STARTING_COUNT" -eq 0 ] && [ "$API_HEALTH" -eq 1 ] && [ "$FRONTEND_HEALTH" -eq 1 ]; then
                   echo "Rollback deployment is healthy!"
                   echo "| $(date -u +'%Y-%m-%d %H:%M:%S UTC') | $LAST_HEALTHY_TAG | ROLLBACK_SUCCESS | Rollback from failed ${{ needs.build.outputs.sha_short }} is healthy |" >> docs/RELEASE_HISTORY.md
                   exit 0
@@ -299,7 +330,7 @@ jobs:
                   exit 1
                 fi
                 
-                echo "Status: $STARTING_COUNT starting, $UNHEALTHY_COUNT unhealthy, api_health=$API_HEALTH. Retrying in 10s..."
+                echo "Status: $STARTING_COUNT starting, $UNHEALTHY_COUNT unhealthy, api_health=$API_HEALTH, frontend_health=$FRONTEND_HEALTH. Retrying in 10s..."
                 sleep 10
               done
             else

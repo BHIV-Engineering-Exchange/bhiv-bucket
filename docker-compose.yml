@@ -11,8 +11,24 @@ services:
       - .env
     environment:
       - FASTAPI_PORT=8000
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3014,http://127.0.0.1:3014,http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173}
     volumes:
       - .:/app
+    networks:
+      - bucket_network
+
+  bucket-frontend:
+    build:
+      context: ./admin-panel
+      dockerfile: Dockerfile
+      args:
+        VITE_BUCKET_API_URL: ${VITE_BUCKET_API_URL:-http://localhost:8000}
+    container_name: bhiv_bucket_frontend_dev
+    restart: unless-stopped
+    ports:
+      - "3014:3000"
+    depends_on:
+      - bucket-backend
     networks:
       - bucket_network
 
