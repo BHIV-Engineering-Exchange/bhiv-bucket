@@ -13,7 +13,7 @@ Summary (top-level)
 - Active local branch: `contract-api` (latest local commit: `e3c34f5` — "Merge origin/contract-api — resolve conflicts (accept remote for admin-panel files)").
 - `.env.example` is staged/modified locally (contains production connection strings). Values have been redacted in this report.
 - Local service: no HTTP health response on `http://localhost:8005` (local server not running).
-- Deployed service (Render/ngrok): reachable and healthy at https://bhiv-bucket.onrender.com — `/health` reports `status: healthy`.
+- Deployed service (VM): reachable and healthy at http://163.128.209.18:8012 — `/health` reports `status: healthy`.
 - Artifact storage on this machine (local repo `data/artifacts`) contains 3 artifacts; deployed service reports 0 artifacts. There is a divergence to investigate.
 
 Actions performed
@@ -27,7 +27,7 @@ Actions performed
    - `chain_state.json` (artifact_count: 3, last_hash present)
 5. Probed health endpoints:
    - Local: `http://localhost:8005/health` — connection refused (local server not running).
-   - Deployed: `https://bhiv-bucket.onrender.com/health` — returned healthy JSON (append-only active).
+   - Deployed: `http://163.128.209.18:8012/health` — returned healthy JSON (append-only active).
 6. Probed deployed `/bucket/latest-hash` — returned `{"last_hash":null,"artifact_count":0}`.
 
 Repository state
@@ -60,9 +60,9 @@ Local append-only storage snapshot
   2. `83f04c2a-78a9-490e-a61d-aee500b65bd8` — `trace_id`: `ce377202-476a-4a5b-9c40-5f0135c95bcb` — perception artifact with `parent_hash` linking to `test_artifact_001`
   3. `4ac417c4-38a7-4e25-8ecf-2ec963c8b588` — `trace_id`: `e456c3e9-e61a-4e87-ae8e-c7c312255c31` — perception artifact chained to previous
 
-Deployed service snapshot (Render / public)
+Deployed service snapshot (VM / public)
 -----------------------------------------
-- Base URL probed: `https://bhiv-bucket.onrender.com`
+- Base URL probed: `http://163.128.209.18:8012`
 - `/docs`: OpenAPI docs are available.
 - `/health`: reports `status: healthy`, `append_only_storage.status: active`, but `append_only_storage.artifact_count: 0` and `last_hash: null`.
 - `/bucket/latest-hash`: returns `{"last_hash":null,"artifact_count":0}`.
@@ -72,14 +72,14 @@ Discrepancy / Risk
 - Divergence: local artifact store has 3 artifacts (head hash present) but deployed service reports 0 artifacts. Possible explanations:
   1. Local artifacts were created locally and not pushed to the deployed backend (expected if deployment uses a separate persistent storage).
   2. Deployed backend uses a different persistent data store (e.g., cloud storage, different DB) and has no records.
-  3. There is replication delay or a separate environment configured for Render (i.e., different `MONGODB_URI` / storage path).
+  3. There is replication delay or a separate environment on the VM (i.e., different `MONGODB_URI` / storage path).
 
 - Secrets exposure: `.env.example` contains apparent live credentials. This is an operational risk if those values are used in CI or committed. Rotate if these are live credentials.
 
 Immediate recommended actions
 -----------------------------
 1. Do NOT perform destructive writes to the deployed service without coordination (SVACS / Testing team). We must avoid polluting production data.
-2. Confirm where the deployed instance persists artifact data (Mongo, file store, S3, etc.). Check `main.py` config or Render environment variables for `MONGODB_URI` / storage path.
+2. Confirm where the deployed instance persists artifact data (Mongo, file store, S3, etc.). Check `main.py` config or the VM environment variables for `MONGODB_URI`, `BUCKET_STORAGE` / `BHIV_ARTIFACT_PATH`.
 3. If you want parity between local and deployed artifact stores for testing, choose one of:
    - Import local `artifact_log.jsonl` into deployed storage (only with approvals and migration plan), or
    - Run a test flow against deployed service and validate full chain lifecycle there.

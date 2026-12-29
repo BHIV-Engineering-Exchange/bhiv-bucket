@@ -17,7 +17,7 @@ Bucket down?
   │
   ├─ Last log line corrupt? ──► Scenario C: Truncate + rebuild
   │
-  └─ Render redeployed? ──► Scenario E: Restore from backup / persistent disk
+  └─ VM data path changed or replaced? ──► Scenario E: Restore from backup / old data folder
 ```
 
 ---
@@ -75,13 +75,13 @@ curl -X POST http://localhost:8000/bucket/validate-replay
 
 ---
 
-## Scenario D — Full Data Loss (Render Ephemeral)
+## Scenario D — Full Data Loss (VM data folder missing)
 
-**When:** Render container redeployed without persistent disk.
+**When:** The service starts with an empty `data/artifacts` folder, for example after the working directory changed or a deploy replaced the code folder.
 
 **Prevention (required for production):**
 ```bash
-BHIV_ARTIFACT_PATH=/data/artifacts   # mounted persistent disk
+BHIV_ARTIFACT_PATH=/opt/bucket/data/artifacts   # absolute path on the VM disk
 ```
 
 **Recovery:**
@@ -135,7 +135,7 @@ Without backup: chain starts from genesis (empty). **All prior artifacts lost.**
 | Situation | Contact |
 |-----------|---------|
 | Hash verification failure during rebuild | BHIV Core (Raj Prajapati) |
-| Persistent disk not mounted on Render | Bucket custodian |
+| `BHIV_ARTIFACT_PATH` not set on the VM | Bucket custodian |
 | Schema drift between environments | Core + Bucket custodian |
 | Producer retry after truncated log | Respective product team |
 

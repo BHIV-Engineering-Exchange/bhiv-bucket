@@ -21,7 +21,7 @@ Close remaining production truth gaps:
 
 ### Problem (documented)
 
-`TRACE_CONTINUITY_PROOF.md` recorded that the deployed Render instance (`https://bhiv-bucket.onrender.com`) rejected top-level `trace_id` as an unknown envelope field while local accepted it.
+`TRACE_CONTINUITY_PROOF.md` recorded that the deployed VM instance (`http://163.128.209.18:8012`) rejected top-level `trace_id` as an unknown envelope field while local accepted it.
 
 ### Current canonical schema (local/staging)
 
@@ -45,7 +45,7 @@ Per `services/append_only_storage.py` and `MULTI_PRODUCT_CONTRACT_GUIDE.md`:
 |------|--------|
 | Local accepts `trace_id` | ✅ Verified (`SVACS_BUCKET_LIVE_PROOF.md`) |
 | Local accepts `product_namespace` | ✅ Contract-aligned (`MULTI_PRODUCT_CONTRACT_GUIDE.md`) |
-| Deployed schema synchronized | ⚠️ **Operator action required** — redeploy latest `main.py` + `append_only_storage.py` to Render |
+| Deployed schema synchronized | ⚠️ **Operator action required** — redeploy latest `main.py` + `append_only_storage.py` to the VM |
 | Schema verification endpoint | `GET /bucket/schema-info` |
 
 ### Verification command
@@ -63,8 +63,9 @@ curl http://127.0.0.1:8005/bucket/schema-info
 ### Problem (documented)
 
 `DEPLOYMENT_PERSISTENCE_TRUTH_REPORT.md` identified:
-- Render ephemeral filesystem — artifacts lost on redeploy
-- `MONGODB_URI` pointing to localhost on Render — audit DB non-functional
+- `chain_state.json` is not rebuilt from `artifact_log.jsonl` — a missing state file resets `artifact_count` to `0`
+- Relative `BHIV_ARTIFACT_PATH` — a different working directory starts a new empty `data/artifacts`
+- `MONGODB_URI` pointing to localhost — audit DB non-functional on the VM
 
 ### Approved persistence configuration
 
@@ -72,7 +73,7 @@ curl http://127.0.0.1:8005/bucket/schema-info
 |-------------|---------------|------|
 | **Local dev** | Default file persistence | `data/artifacts/` |
 | **Staging** | `BHIV_ARTIFACT_PATH=data/artifacts-staging` | Isolated staging log |
-| **Production (approved)** | Render Persistent Disk mounted at `/data` + `BHIV_ARTIFACT_PATH=/data/artifacts` | Survives redeploy |
+| **Production (approved)** | VM disk + absolute `BHIV_ARTIFACT_PATH=/opt/bucket/data/artifacts` | Survives restart and redeploy |
 
 ### Resolution status
 
@@ -80,8 +81,8 @@ curl http://127.0.0.1:8005/bucket/schema-info
 |------|--------|
 | Local persistence survives restart | ✅ Verified |
 | Staging isolation via `BHIV_ARTIFACT_PATH` | ✅ Documented |
-| Production persistent disk | ⚠️ **Operator action** — mount Render Persistent Disk |
-| Remote MongoDB for audit | ⚠️ **Operator action** — set Atlas `MONGODB_URI` on Render |
+| Production data path is absolute | ⚠️ **Operator action** — set `BHIV_ARTIFACT_PATH` on the VM |
+| Remote MongoDB for audit | ⚠️ **Operator action** — set Atlas `MONGODB_URI` on the VM |
 | File audit fallback when Mongo unavailable | ✅ `data/audit.log` |
 
 ### Environment variable reference
@@ -174,9 +175,9 @@ python scripts/tantra_phase2_proof.py http://127.0.0.1:8005
 ### Production verification procedure (post-hardening)
 
 ```bash
-curl https://bhiv-bucket.onrender.com/health
-curl https://bhiv-bucket.onrender.com/bucket/schema-info
-curl -X POST https://bhiv-bucket.onrender.com/bucket/validate-replay
+curl http://163.128.209.18:8012/health
+curl http://163.128.209.18:8012/bucket/schema-info
+curl -X POST http://163.128.209.18:8012/bucket/validate-replay
 ```
 
 ---
@@ -215,10 +216,10 @@ curl -X POST https://bhiv-bucket.onrender.com/bucket/validate-replay
 
 | Action | Owner | Priority | Blocks production? |
 |--------|-------|----------|---------------------|
-| Mount Render Persistent Disk at `/data` | Bucket custodian | 🔴 CRITICAL | Yes |
-| Set Atlas `MONGODB_URI` on Render | Bucket custodian | 🔴 CRITICAL | Audit only |
-| Redeploy synchronized schema to Render | Bucket custodian + Core | 🔴 CRITICAL | Yes |
-| Set `ENVIRONMENT=production` on Render | Bucket custodian | 🟡 HIGH | No |
+| Set absolute `BHIV_ARTIFACT_PATH` on the VM | Bucket custodian | 🔴 CRITICAL | Yes |
+| Set Atlas `MONGODB_URI` on the VM | Bucket custodian | 🔴 CRITICAL | Audit only |
+| Redeploy synchronized schema to the VM | Bucket custodian + Core | 🔴 CRITICAL | Yes |
+| Set `ENVIRONMENT=production` on the VM | Bucket custodian | 🟡 HIGH | No |
 | Run post-deploy verification curls | Testing (Vinayak) | 🟡 HIGH | No |
 
 ---

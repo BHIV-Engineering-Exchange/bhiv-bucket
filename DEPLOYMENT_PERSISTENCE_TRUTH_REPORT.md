@@ -20,7 +20,7 @@ Answer exactly: Where is canonical truth? What survives? What restores first?
 |-------------|----------|-----------------|--------|
 | **Local** | `http://127.0.0.1:8005` | `data/artifacts/artifact_log.jsonl` + `data/chain_state.json` | Active (dev/test) |
 | **Staging** | `http://127.0.0.1:8005` (separate instance) | `data/artifacts-staging/artifact_log.jsonl` | Active (integration tests) |
-| **Deployed (Render)** | `https://bhiv-bucket.onrender.com` | Render ephemeral filesystem (see Section 4) | Active (production) |
+| **Deployed (VM)** | `http://163.128.209.18:8012` | VM disk, `data/artifacts/artifact_log.jsonl` + `chain_state.json` (see Section 4) | Active (production) |
 
 ---
 
@@ -28,13 +28,13 @@ Answer exactly: Where is canonical truth? What survives? What restores first?
 
 **Q: Where is canonical Bucket persistence?**
 
-> **A: The deployed Render instance (`https://bhiv-bucket.onrender.com`) is the canonical persistence environment for TANTRA integration.**
+> **A: The deployed VM instance (`http://163.128.209.18:8012`) is the canonical persistence environment for TANTRA integration.**
 
 However, as documented in `TRACE_CONTINUITY_PROOF.md`, the deployed instance had a schema mismatch (rejected `trace_id` as an unknown envelope field). Until this divergence is resolved, **staging is the operational truth surface for integration testing**.
 
 ### Environment authority hierarchy:
 ```
-Deployed (Render) — canonical for production TANTRA traffic
+Deployed (VM) — canonical for production TANTRA traffic
        ↓
 Staging (local, mirrored schema) — canonical for integration test validation
        ↓
@@ -66,20 +66,20 @@ Chain state file structure:
 }
 ```
 
-### 4.2 Deployed (Render) — Persistence Considerations
+### 4.2 Deployed (VM) — Persistence Considerations
 
-**CRITICAL:** Render free/hobby tier runs on **ephemeral filesystem**. This means:
-- The `data/` directory is **not persistent across deploys or restarts**
-- If Render restarted the container, `artifact_log.jsonl` and `chain_state.json` are **lost**
-- MongoDB is configured in `.env` (`MONGODB_URI`) but is currently pointing to `localhost` — this does NOT work on Render
+The deployed service runs on a VM. The VM disk is persistent, so `data/artifacts/` survives a process restart. The count still falls back to `0` in these cases:
 
-**Current deployed persistence risk:** 🔴 HIGH — no persistent volume configured, no working remote MongoDB.
+- The service starts from a different working directory. `BHIV_ARTIFACT_PATH` is not set, so the storage path is `data/artifacts` relative to the working directory. A different directory means a new, empty `data/artifacts`.
+- A deploy step replaces the code folder and leaves out `data/` (it is in `.gitignore`), so `chain_state.json` is absent on the new copy.
+- `chain_state.json` is deleted or unreadable. The code writes a new state file with `artifact_count: 0` and does not replay `artifact_log.jsonl`.
+
+**Current deployed persistence risk:** 🟡 MEDIUM — the disk is persistent, but the artifact count depends on one small JSON file that is not rebuilt from the log.
 
 ### Recommended fix for production:
-Option A — Mount Render Persistent Disk to `/data` path
-Option B — Replace file-based storage with Supabase or cloud MongoDB (Atlas)
-
-Until resolved, **production Bucket cannot guarantee artifact survival across deploys**.
+Option A — Set `BHIV_ARTIFACT_PATH` to an absolute path on the VM (for example `/opt/bucket/data/artifacts`).
+Option B — Rebuild `chain_state.json` from `artifact_log.jsonl` on startup when the state file is missing (see `scripts/rebuild_chain_state.py`).
+Option C — Set `BUCKET_STORAGE=mongo` with a remote MongoDB, so the state lives outside the code folder.
 
 ---
 
@@ -87,9 +87,9 @@ Until resolved, **production Bucket cannot guarantee artifact survival across de
 
 | Item | Local | Staging | Deployed (current) |
 |------|-------|---------|-------------------|
-| `artifact_log.jsonl` | ✅ Survives restart | ✅ Survives restart | ❌ Lost on redeploy (ephemeral) |
-| `chain_state.json` | ✅ Survives restart | ✅ Survives restart | ❌ Lost on redeploy (ephemeral) |
-| `audit.log` | ✅ Survives restart | ✅ Survives restart | ❌ Lost on redeploy (ephemeral) |
+| `artifact_log.jsonl` | ✅ Survives restart | ✅ Survives restart | ✅ Survives restart (VM disk), if the deploy keeps `data/` |
+| `chain_state.json` | ✅ Survives restart | ✅ Survives restart | ✅ Survives restart (VM disk), if the deploy keeps `data/` |
+| `audit.log` | ✅ Survives restart | ✅ Survives restart | ✅ Survives restart (VM disk), if the deploy keeps `data/` |
 | MongoDB audit records | Only if Mongo running locally | Only if Mongo running | ❌ Not working (localhost URI) |
 | In-memory state | ❌ Lost on process restart | ❌ Lost on process restart | ❌ Lost on restart |
 
@@ -116,6 +116,8 @@ If `chain_state.json` is missing but `artifact_log.jsonl` exists:
 → Rebuild `chain_state.json` by replaying `artifact_log.jsonl` from line 1 to last line
 → Recompute `artifact_count`, `last_hash`, `last_artifact_id`
 → Write rebuilt `chain_state.json`
+
+> ⚠ **Not implemented today.** `AppendOnlyStorage._initialize_storage()` creates a new `chain_state.json` with `artifact_count: 0` and does not replay the log. Until this is added, run `python scripts/rebuild_chain_state.py --log <path>/artifact_log.jsonl` by hand.
 
 If both are missing: chain starts from genesis (empty, `artifact_count: 0`).
 
@@ -158,7 +160,7 @@ If both are missing: chain starts from genesis (empty, `artifact_count: 0`).
 | Redis unavailable | Redis is not currently in the critical write path — no impact |
 | `chain_state.json` corrupted | Refuse writes; trigger recovery replay from `artifact_log.jsonl` |
 | `artifact_log.jsonl` partially written (crash mid-write) | Last line may be incomplete; truncate and rebuild chain state from last valid line |
-| Render container restart (ephemeral disk) | All in-flight and stored artifacts lost unless persistent volume is mounted |
+| VM service restart from a different working directory, or from a fresh code copy without `data/` | `chain_state.json` is created with `artifact_count: 0`; old artifacts stay in the old `data/artifacts` folder |
 | Network partition (client timeout) | Write either committed or not — no partial commits; client must retry with same `artifact_id` |
 
 ---
@@ -167,8 +169,9 @@ If both are missing: chain starts from genesis (empty, `artifact_count: 0`).
 
 | Action | Owner | Priority |
 |--------|-------|----------|
-| Mount Render Persistent Disk (`/data`) | Siddhesh (Bucket custodian) | 🔴 CRITICAL |
-| Update `MONGODB_URI` to Atlas or remote Mongo | Siddhesh | 🔴 CRITICAL |
+| Set an absolute `BHIV_ARTIFACT_PATH` on the VM | Siddhesh (Bucket custodian) | 🔴 CRITICAL |
+| Rebuild `chain_state.json` from the log on startup | Siddhesh | 🔴 CRITICAL |
+| Update `MONGODB_URI` to Atlas or remote Mongo (if Mongo is used) | Siddhesh | 🟡 HIGH |
 | Synchronize envelope schema between local and deployed (add `trace_id` to allowed fields) | Siddhesh + Raj | 🔴 CRITICAL |
 | Add `ENVIRONMENT` env var to distinguish runtime context | Siddhesh | 🟡 HIGH |
 | Add startup chain verification log line | Siddhesh | 🟡 HIGH |
@@ -183,8 +186,8 @@ This report resolves all ambiguity between environments.
 
 | Question | Answer |
 |----------|--------|
-| Where is canonical persistence? | Deployed Render (production); staging for integration test validation |
-| What survives node loss? | Nothing on deployed (ephemeral) without persistent disk; everything on local with files present |
+| Where is canonical persistence? | Deployed VM (production); staging for integration test validation |
+| What survives node loss? | On the VM, `data/artifacts/` survives a restart as long as the path is unchanged; local keeps everything with files present |
 | What restores first? | `chain_state.json`, then `artifact_log.jsonl` |
 | What minimum artifact set is required? | `main.py` + `requirements.txt` + `.env` + `data/artifact_log.jsonl` + `data/chain_state.json` |
 | How are environments separated? | Independent data directories; no shared state; schema must be synchronized |

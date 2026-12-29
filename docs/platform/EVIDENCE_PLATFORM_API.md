@@ -5,7 +5,7 @@
 **Date:** 19 June 2026  
 **Status:** CANONICAL  
 **Owner:** Siddhesh Narkar — Bucket Custodian  
-**Base URL:** `https://<bucket-host>` (e.g. port 8000 local, production via Render/ngrok)
+**Base URL:** `http://<bucket-host>:8012` (e.g. `http://127.0.0.1:8000` local, production VM at `http://163.128.209.18:8012`)
 
 ---
 

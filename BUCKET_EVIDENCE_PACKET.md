@@ -139,7 +139,7 @@ Full report: `TRACE_CONTINUITY_REPORT.md`
 | 1 | NICAI live artifact not in log | Medium | NICAI Team |
 | 2 | Nupur formal provenance manifest archive | Low | Nupur |
 | 3 | Nikhil dashboard screenshot evidence | Low | Nikhil |
-| 4 | Production Render persistent disk | High | Bucket ops |
+| 4 | Production `BHIV_ARTIFACT_PATH` set on the VM | High | Bucket ops |
 | 5 | Screenshots not yet captured | Low | Integration sprint |
 | 6 | Demo video not yet recorded | Low | Integration sprint |
 | 7 | `data/svacs_phase1_proof.json` not in repo | Low | Re-run proof script |

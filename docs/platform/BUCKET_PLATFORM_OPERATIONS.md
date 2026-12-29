@@ -356,13 +356,14 @@ Proof: `INSIGHTFLOW_OBSERVABILITY_PROOF.md`
 - [ ] TLS terminated at load balancer or reverse proxy
 - [ ] Producers notified of production URL
 
-### 11.3 Render Deployment Notes
+### 11.3 VM Deployment Notes
 
 From `DEPLOYMENT_PERSISTENCE_TRUTH_REPORT.md`:
 
-- Ephemeral disk = **data loss on restart**
-- **Must** mount Render Persistent Disk to `/data`
-- Update `MONGODB_URI` to Atlas (localhost does not work on Render)
+- The VM disk is persistent, but `data/` is in `.gitignore`, so a fresh code copy has no `chain_state.json`
+- **Must** set an absolute `BHIV_ARTIFACT_PATH` (for example `/opt/bucket/data/artifacts`)
+- The count resets to `0` if `chain_state.json` is missing, because the code does not rebuild it from the log
+- Update `MONGODB_URI` to Atlas (localhost does not work on the VM)
 
 ---
 

@@ -151,7 +151,7 @@ Rollback and compatibility
 
 Operational recommendations
 -------------------------
-- Secrets: remove active credentials from `.env.example`. Use Render/CI environment variables for production secrets and rotate any leaked credentials.
+- Secrets: remove active credentials from `.env.example`. Use VM/CI environment variables for production secrets and rotate any leaked credentials.
 - CORS: tighten `allow_origins` to approved frontends when moving to production.
 - Access control: use `requester_id` + integration approvals for writes from other products.
 

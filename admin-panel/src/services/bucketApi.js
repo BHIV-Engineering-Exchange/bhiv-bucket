@@ -1,6 +1,7 @@
-const DEFAULT_BASE_URL =
-  import.meta.env.VITE_BUCKET_API_URL ||
-  (typeof window !== "undefined" ? window.location.origin : "http://163.128.209.18:8012");
+// Backend URL comes from the frontend env file (admin-panel/.env).
+// If it is not set, requests use the same origin that serves the UI.
+const configuredBaseUrl = (import.meta.env.VITE_BUCKET_API_URL || "").trim();
+const DEFAULT_BASE_URL = configuredBaseUrl.replace(/\/+$/, "");
 
 export const STALE_AFTER_MS = 60_000;
 

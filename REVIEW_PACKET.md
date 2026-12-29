@@ -188,7 +188,7 @@ python scripts/tantra_phase2_proof.py http://127.0.0.1:8005
 | Nikhil dashboard screenshot | Low | Nikhil |
 | Screenshots not captured | Low | Ops |
 | Demo video not recorded | Low | Ops |
-| Production Render persistent disk | High | Bucket custodian |
+| Production `BHIV_ARTIFACT_PATH` set on the VM | High | Bucket custodian |
 | `data/svacs_phase1_proof.json` missing from repo | Low | Re-run scripts |
 
 ---

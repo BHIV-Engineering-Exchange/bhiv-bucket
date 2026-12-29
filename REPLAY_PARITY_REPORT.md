@@ -150,7 +150,7 @@ POST /bucket/validate-replay
 | Difference | Impact | Mitigation |
 |------------|--------|------------|
 | NICAI not in live log | Cannot claim NICAI replay parity yet | Run NICAI producer against staging |
-| Local dev environment | Not production Render | Document `BHIV_ARTIFACT_PATH` for staging |
+| Local dev environment | Not the production VM | Document `BHIV_ARTIFACT_PATH` for staging |
 | `product_namespace` in early proofs | Some June proofs predate field | Later proofs include `SVACS` / `CORE` |
 
 ---

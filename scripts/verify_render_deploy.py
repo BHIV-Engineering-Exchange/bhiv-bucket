@@ -1,10 +1,10 @@
-"""Verify Render deployment matches expected Bucket contract."""
+"""Verify the deployed Bucket (VM) matches the expected contract."""
 import json
 import sys
 
 import requests
 
-BASE_URL = sys.argv[1] if len(sys.argv) > 1 else "https://bhiv-bucket.onrender.com"
+BASE_URL = sys.argv[1] if len(sys.argv) > 1 else "http://163.128.209.18:8012"
 EXPECTED = {"trace_id"}
 
 
@@ -25,7 +25,7 @@ def main() -> int:
             print(f"  missing from allowed_envelope_fields: {sorted(missing_allowed)}")
         if missing_required:
             print(f"  missing from required_fields: {sorted(missing_required)}")
-        print("\nTrigger Manual Deploy on Render (branch: main) or enable Auto-Deploy.")
+        print("\nRedeploy the VM instance from branch main, then run this check again.")
         return 1
 
     print("\nDEPLOY OK: schema matches expected contract.")

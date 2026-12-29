@@ -111,23 +111,21 @@ POST /bucket/artifacts/query (integration_id: bhiv_core, limit: 1)
 
 ---
 
-### SCENARIO E — Deployed Node Loss (Render Ephemeral Disk)
+### SCENARIO E — Deployed Node Loss (VM Data Directory Lost)
 
-**Trigger:** Render container restarted. `data/` directory lost (ephemeral filesystem).
+**Trigger:** The VM service starts with a new or empty `data/artifacts` folder. Common causes: the working directory changed, or a deploy replaced the code folder and left out `data/` (it is in `.gitignore`).
 
-> ⚠ This scenario results in **data loss** unless a Persistent Disk or remote storage backend is configured. This is a known open risk (see DEPLOYMENT_PERSISTENCE_TRUTH_REPORT.md).
+> ⚠ The VM disk is persistent, so a plain restart keeps `data/`. Check the path before you assume data loss.
 
-**Steps (current state — no persistent disk):**
+**Steps:**
 ```
-1. Accept: artifacts written to deployed instance before restart are lost
-2. Notify all producers: chain head has reset to genesis
-3. All producers must re-submit artifacts with parent_hash: null (genesis write)
-   OR coordinate an artifact log restore from backup
-4. Restore from backup if available (see Section 4)
-5. Restart service normally
+1. Find the old data folder (search for artifact_log.jsonl on the VM)
+2. Point BHIV_ARTIFACT_PATH at that folder, or restore a backup (see Section 4)
+3. If no log exists, the chain starts at genesis and producers must re-submit with parent_hash: null
+4. Restart service normally
 ```
 
-**Mitigation (recommended):** Mount Render Persistent Disk to `/data`. This eliminates this scenario.
+**Mitigation (recommended):** Set `BHIV_ARTIFACT_PATH` to an absolute path on the VM, and rebuild `chain_state.json` from the log on startup.
 
 ---
 
