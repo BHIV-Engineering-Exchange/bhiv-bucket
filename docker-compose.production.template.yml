@@ -1,0 +1,61 @@
+services:
+  bucket-backend:
+    image: bhiv/bucket-backend:IMG_TAG
+    container_name: bhiv_bucket_backend
+    restart: unless-stopped
+    ports:
+      - "8012:8000"
+    env_file:
+      - .env
+    environment:
+      - FASTAPI_PORT=8000
+      - MONGODB_URI=${MONGODB_URI}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://niyantran.blackholeinfiverse.com,http://163.128.209.18:3014,http://localhost:3014,http://localhost:3000,http://localhost:5173,http://127.0.0.1:3000,http://127.0.0.1:5173}
+    volumes:
+      - bucket_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - bucket_network
+
+  bucket-frontend:
+    image: bhiv/bucket-frontend:IMG_TAG
+    container_name: bhiv_bucket_frontend
+    restart: unless-stopped
+    ports:
+      - "3014:3000"
+    env_file:
+      - frontend.env
+    depends_on:
+      bucket-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - bucket_network
+
+volumes:
+  bucket_data:
+    driver: local
+
+networks:
+  bucket_network:
+    driver: bridge
