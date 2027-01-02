@@ -2564,7 +2564,10 @@ async def get_bucket_artifact(artifact_id: str):
         
         # BACKWARD COMPATIBILITY: Try legacy storage
         logger.info(f"Artifact {artifact_id} not in append-only storage, trying legacy")
-        artifact = get_artifact(artifact_id)
+        try:
+            artifact = get_artifact(artifact_id)
+        except ValueError:
+            artifact = None
         
         if artifact:
             return {
